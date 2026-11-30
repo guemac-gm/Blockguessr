@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -49,6 +49,9 @@
   h3 { margin:0 0 14px; font-size:16px; }
   p { color:var(--muted); line-height:1.55; }
   .hero p { max-width:620px; margin:0 0 22px; }
+  .lang-switch { display:inline-flex; border:1px solid var(--line); border-radius:99px; overflow:hidden; }
+  .lang-switch button { border:0; background:transparent; color:var(--muted); padding:6px 12px; font-size:12px; font-weight:800; letter-spacing:.06em; }
+  .lang-switch button.active { background:var(--green); color:#092116; }
   .actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .btn { border:1px solid #3b5148; padding:11px 16px; border-radius:10px; color:var(--text); background:#1a2924; font-weight:750; transition:.16s ease; }
   .btn:hover { transform:translateY(-1px); border-color:#6bb58a; }
@@ -153,9 +156,11 @@
     transition:height .2s ease, border-color .2s ease;
   }
   #playView.geoguessr-mode .geo-map-widget:hover,
-  #playView.geoguessr-mode .geo-map-widget:focus-within { width:min(700px, 72vw); }
+  #playView.geoguessr-mode .geo-map-widget:focus-within,
+  #playView.geoguessr-mode .geo-map-widget.expanded { width:min(700px, 72vw); }
   #playView.geoguessr-mode .geo-map-widget:hover .coordinate-map,
-  #playView.geoguessr-mode .geo-map-widget:focus-within .coordinate-map {
+  #playView.geoguessr-mode .geo-map-widget:focus-within .coordinate-map,
+  #playView.geoguessr-mode .geo-map-widget.expanded .coordinate-map {
     height:min(62vh, 560px); border-color:#72e6a0;
   }
   #playView.geoguessr-mode .geo-guess-btn {
@@ -169,10 +174,12 @@
   @media(max-width:600px) {
     #playView.geoguessr-mode .geo-map-widget { right:10px; bottom:10px; width:48vw; }
     #playView.geoguessr-mode .geo-map-widget:hover,
-    #playView.geoguessr-mode .geo-map-widget:focus-within { width:94vw; }
+    #playView.geoguessr-mode .geo-map-widget:focus-within,
+    #playView.geoguessr-mode .geo-map-widget.expanded { width:94vw; }
     #playView.geoguessr-mode .coordinate-map { height:170px; }
     #playView.geoguessr-mode .geo-map-widget:hover .coordinate-map,
-    #playView.geoguessr-mode .geo-map-widget:focus-within .coordinate-map { height:52vh; }
+    #playView.geoguessr-mode .geo-map-widget:focus-within .coordinate-map,
+    #playView.geoguessr-mode .geo-map-widget.expanded .coordinate-map { height:52vh; }
     #playView.geoguessr-mode .play-head { top:8px; right:8px; }
     #playView.geoguessr-mode .play-score-tools { gap:7px; padding:6px 7px; }
     #playView.geoguessr-mode .play-grid > div:nth-child(2) { top:62px; right:8px; width:min(310px,84vw); }
@@ -255,10 +262,10 @@
 
   <main>
     <section id="homeView">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+        <div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en" class="active">EN</button><button type="button" data-lang="pt">PT</button></div>
+      </div>
       <div class="panel hero">
-        <div class="eyebrow">Minecraft world challenge</div>
-        <h2>Você sabe onde está?</h2>
-        <p>Explore uma vista panorâmica de Minecraft e tente descobrir onde ela fica no mapa-múndi. Solte seu pin no planeta, como no GeoGuessr.</p>
         <div class="actions">
           <button class="btn primary" id="homeCreate">＋ Criar um desafio</button>
           <label class="btn ghost" for="homeImport">Importar pacote de jogo</label>
@@ -271,14 +278,6 @@
           <button class="btn primary" id="playRandom5" type="button" disabled>Jogar 5 aleatórias</button>
         </div>
         <div class="small muted">Cada panorama que você salvar entra aqui. O jogo sorteia cinco locais diferentes e soma a pontuação no final.</div>
-      </div>
-      <div class="panel" style="margin-top:16px">
-        <div class="section-head"><div><h3 style="margin-bottom:4px">Como funciona</h3><div class="small muted">Salve panoramas no banco e jogue cinco locais sorteados a cada partida.</div></div></div>
-        <div class="grid three">
-          <div><div class="eyebrow">01 · Preparar</div><strong>Adicione os panoramas</strong><p class="small">Use uma imagem 360° ou as seis faces do panorama cúbico do Minecraft.</p></div>
-          <div><div class="eyebrow">02 · Adivinhar</div><strong>Solte o pin no mapa</strong><p class="small">O jogador navega pelo mapa-múndi, aproxima e marca onde acha que a imagem foi tirada.</p></div>
-          <div><div class="eyebrow">03 · Pontuar</div><strong>Some até 5.000</strong><p class="small">A fórmula calcula a distância geográfica entre o palpite e o local correto.</p></div>
-        </div>
       </div>
       <div class="panel" id="publishedChallengesPanel" style="margin-top:16px">
         <div class="section-head"><div><h3 style="margin:0">Desafios publicados</h3><div class="small muted">Desafios disponíveis para todo mundo que acessar este site.</div></div></div>
@@ -295,22 +294,20 @@
 
     <section id="createView" class="hidden">
       <div class="panel">
-        <div class="section-head"><div><div class="eyebrow">Editor de desafio</div><h2 style="font-size:25px;margin:5px 0">Monte seu desafio</h2><div class="small muted">Cada rodada precisa de uma imagem e da localização correta no planeta.</div></div><button class="btn small ghost" id="backHome">Voltar</button></div>
+        <div class="section-head"><div><div class="eyebrow">Editor de desafio</div><h2 style="font-size:25px;margin:5px 0">Monte seu desafio</h2></div><button class="btn small ghost" id="backHome">Voltar</button></div>
         <div class="grid">
           <div class="field"><label for="packTitle">Nome do desafio</label><input id="packTitle" maxlength="70" value="Meu mundo de Minecraft" /></div>
           <div class="field"><label for="maxDistance">Distância máxima (Dmax, em km)</label><input id="maxDistance" type="number" min="1" step="1" value="20015" /></div>
         </div>
         <div class="divider"></div>
-        <div class="info">O Dmax padrão é 20.015 km, aproximadamente metade da circunferência da Terra. Você pode alterá-lo para ajustar a curva de pontuação. O mapa base funciona offline. Com internet, as camadas Esri e OpenStreetMap mostram ruas, cidades e fronteiras conforme a cobertura disponível.</div>
-        <div class="divider"></div>
-        <div class="section-head"><div><h3 style="margin:0">Adicionar rodada</h3><div class="small muted">Cada imagem deve ter uma latitude/longitude real associada; o ponto correto fica escondido durante o jogo.</div></div></div>
+        <div class="section-head"><div><h3 style="margin:0">Adicionar rodada</h3></div></div>
         <div class="grid">
           <div class="field"><label for="roundName">Nome / identificação da rodada</label><input id="roundName" maxlength="50" placeholder="Ex.: Vila perto do spawn" /></div>
           <div class="grid" style="gap:10px">
             <div class="field"><label for="targetLat">Latitude correta</label><input id="targetLat" type="number" min="-90" max="90" step="any" placeholder="Ex.: 40.7128" /></div>
             <div class="field"><label for="targetLng">Longitude correta</label><input id="targetLng" type="number" min="-180" max="180" step="any" placeholder="Ex.: -74.0060" /></div>
           </div>
-          <div class="field" style="grid-column:1 / -1; margin-top:12px"><label>Ou clique no mapa para marcar o local correto</label><div id="targetPickerMap"></div><div class="small muted" style="margin-top:7px">Use o seletor no canto superior direito para trocar o estilo do mapa; aproxime para ver ruas e cidades.</div><div class="small muted" id="targetPickerStatus">Aproxime o mapa e clique no local onde o panorama foi capturado.</div></div>
+          <div class="field" style="grid-column:1 / -1; margin-top:12px"><label>Ou clique no mapa para marcar o local correto</label><div id="targetPickerMap"></div><div class="small muted" id="targetPickerStatus" style="margin-top:7px"></div></div>
         </div>
         <div class="field" style="margin-top:15px">
           <label for="imageMode">Formato das imagens</label>
@@ -374,6 +371,7 @@
             <div class="result hidden" id="roundResult" style="margin-top:14px">
               <div class="eyebrow">Pontuação</div>
               <div class="result-score" id="roundResultScore">0</div>
+              <div style="margin-top:4px;font-weight:800" id="roundResultDistance"></div>
               <button class="btn primary" id="nextRound" style="width:100%;margin-top:13px">Próxima rodada</button>
             </div>
           </div>
@@ -387,6 +385,7 @@
         <h2 id="finishTitle">Mandou bem!</h2>
         <p id="finishSubtitle">Veja seu resultado final.</p>
         <div class="stat" style="max-width:230px"><div class="k">Pontuação final</div><div class="v" id="finalScore" style="font-size:34px;color:var(--green)">0</div></div>
+        <div id="finalBreakdown" style="margin-top:18px;max-width:560px"></div>
         <div class="actions" style="margin-top:20px"><button class="btn primary" id="playAgain">Jogar novamente</button><button class="btn" id="finishHome">Tela inicial</button></div>
       </div>
     </section>
@@ -407,6 +406,191 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // ---------- Language (English default / Português) ----------
+  let LANG = 'en';
+  try { const saved = localStorage.getItem('blockguess_lang'); if (saved === 'pt' || saved === 'en') LANG = saved; } catch (_) {}
+  const locale = () => LANG === 'en' ? 'en-US' : 'pt-BR';
+  const EXACT = new Map(Object.entries({
+    'Adivinhe onde no planeta esta paisagem foi encontrada.':'Guess where on Earth this landscape was found.',
+    'DESAFIOS DE LOCALIZAÇÃO · MINECRAFT':'LOCATION CHALLENGES · MINECRAFT',
+    'Jogar':'Play','Criar desafio':'Create challenge','＋ Criar um desafio':'＋ Create a challenge',
+    'Importar pacote de jogo':'Import game pack','Banco de localizações':'Location bank',
+    'Carregando banco…':'Loading bank…','Jogar 5 aleatórias':'Play 5 random',
+    'Cada panorama que você salvar entra aqui. O jogo sorteia cinco locais diferentes e soma a pontuação no final.':'Every panorama you save goes in here. The game picks five different locations and adds up the score at the end.',
+    'Desafios publicados':'Published challenges','Desafios disponíveis para todo mundo que acessar este site.':'Challenges available to everyone who visits this site.',
+    'Carregando desafios publicados…':'Loading published challenges…','Pacote carregado':'Loaded pack','Jogar agora':'Play now',
+    'Recordes neste navegador':'High scores in this browser','Resultados locais deste dispositivo.':'Local results from this device.',
+    'Limpar':'Clear','Ainda não há resultados. Seja o primeiro!':'No results yet. Be the first!',
+    'Editor de desafio':'Challenge editor','Monte seu desafio':'Build your challenge','Voltar':'Back',
+    'Nome do desafio':'Challenge name','Distância máxima (Dmax, em km)':'Maximum distance (Dmax, in km)',
+    'Adicionar rodada':'Add round','Nome / identificação da rodada':'Round name / label',
+    'Latitude correta':'Correct latitude','Longitude correta':'Correct longitude',
+    'Ou clique no mapa para marcar o local correto':'Or click the map to mark the correct location',
+    'Formato das imagens':'Image format',
+    'Seis faces do panorama do Minecraft (panorama_0…5)':'Six Minecraft panorama faces (panorama_0…5)',
+    'Uma imagem panorâmica 360° (equiretangular, proporção 2:1)':'One 360° panoramic image (equirectangular, 2:1 ratio)',
+    'Uma imagem comum / screenshot':'A regular image / screenshot',
+    'Selecione as seis imagens de uma vez. Se os arquivos estiverem nomeados':'Select all six images at once. If the files are named',
+    'até':'to',
+    ', o site organiza automaticamente: frente, direita, trás, esquerda, cima e baixo (padrão do panorama Java). Se não tiverem esses nomes, a ordem de seleção será usada.':', the site arranges them automatically: front, right, back, left, top and bottom (Java panorama standard). If they have other names, the selection order is used.',
+    'Seis faces do panorama':'Six panorama faces','Imagem equiretangular 360°':'360° equirectangular image',
+    'Imagem contínua com 360° na horizontal e 180° na vertical, normalmente 2:1.':'Continuous image covering 360° horizontally and 180° vertically, usually 2:1.',
+    'Screenshot / imagem':'Screenshot / image','A imagem aparece sem navegação 360°.':'The image is shown without 360° navigation.',
+    '＋ Salvar localização no banco':'＋ Save location to bank','Locais desta montagem':'Locations in this setup',
+    'Limpar lista':'Clear list','Adicione a primeira localização acima.':'Add the first location above.',
+    'Adicione a primeira rodada acima.':'Add the first round above.',
+    'Banco salvo neste navegador':'Bank saved in this browser','Carregando…':'Loading…','Exportar banco':'Export bank',
+    'Suas localizações salvas aparecerão aqui.':'Your saved locations will appear here.',
+    'O banco fica salvo neste navegador e neste dispositivo. Para usar em outro computador, exporte um pacote e importe nele.':'The bank is saved in this browser on this device. To use it on another computer, export a pack and import it there.',
+    'As imagens e localizações ficam armazenadas no banco local deste navegador. Para compartilhar desafios com outras pessoas, a etapa de hospedagem precisará de um banco de dados online. O pacote JSON continua disponível para backup e transferência.':'Images and locations are stored in this browser’s local bank. To share challenges with other people, hosting will need an online database. The JSON pack is still available for backup and transfer.',
+    'Exportar pacote de jogo':'Export game pack','Jogar locais desta montagem':'Play locations from this setup',
+    'Desafio':'Challenge','Desafio carregado':'Challenge loaded','PONTUAÇÃO TOTAL':'TOTAL SCORE',
+    'Arraste para olhar · scroll para zoom':'Drag to look around · scroll to zoom','Carregando panorama…':'Loading panorama…',
+    'Mapa':'Map','Latitude do palpite':'Guess latitude','Longitude do palpite':'Guess longitude',
+    'Você também pode digitar latitude e longitude manualmente.':'You can also type latitude and longitude manually.',
+    'Seu palpite':'Your guess','Rodada':'Round','Confirmar palpite':'Confirm guess',
+    'Depois de confirmar, não será possível alterar o palpite desta rodada.':'Once confirmed, you can’t change your guess for this round.',
+    'Pontuação':'Score','Próxima rodada':'Next round','Desafio concluído':'Challenge complete','Mandou bem!':'Nice job!',
+    'Veja seu resultado final.':'See your final result.','Pontuação final':'Final score','Jogar novamente':'Play again','Tela inicial':'Home',
+    'Ex.: Vila perto do spawn':'E.g.: Village near spawn','Ex.: 40.7128':'E.g.: 40.7128','Ex.: -74.0060':'E.g.: -74.0060',
+    'Navegação principal':'Main navigation','Bússola da câmera':'Camera compass',
+    'Aumentar zoom':'Zoom in','Diminuir zoom':'Zoom out','Mostrar o mundo inteiro':'Show the whole world',
+    'Mapa-múndi com fronteiras de países':'World map with country borders',
+    'Mapa offline · ruas detalhadas exigem internet':'Offline map · detailed streets need internet',
+    'Esri · ruas, cidades e países':'Esri · streets, cities and countries','OpenStreetMap · ruas e nomes':'OpenStreetMap · streets and names',
+    'Remover':'Remove','Jogador':'Player','GUESS ENVIADO':'GUESS SENT','Palpite confirmado':'Guess confirmed','Ver resultado final':'See final result',
+    'Imagem de referência':'Reference image','Imagem carregada.':'Image loaded.',
+    'Panorama 360° carregado. Arraste na direção que quer olhar.':'360° panorama loaded. Drag toward where you want to look.',
+    'Seu navegador não habilitou o visualizador 360°. Exibindo uma das faces do cubo.':'Your browser didn’t enable the 360° viewer. Showing one face of the cube.',
+    'Seu navegador não habilitou o visualizador 360°. Imagem carregada.':'Your browser didn’t enable the 360° viewer. Image loaded.',
+    'Não foi possível exibir a imagem neste navegador.':'The image can’t be displayed in this browser.',
+    'Mapa detalhado carregado.':'Detailed map loaded.',
+    'Mapa básico offline ativo. Para ruas e nomes detalhados, ative Google Maps ou abra o HTML com internet.':'Basic offline map active. For detailed streets and names, enable Google Maps or open the HTML with internet.',
+    'Qual é o seu nome?':'What is your name?','Lendo imagens…':'Reading images…',
+    'Banco indisponível':'Bank unavailable','Não foi possível abrir o banco neste navegador.':'Couldn’t open the bank in this browser.',
+    'Não foi possível acessar o banco local.':'Couldn’t access the local bank.',
+    'Ainda não há localizações salvas. Adicione imagens e coordenadas acima.':'No saved locations yet. Add images and coordinates above.',
+    'Excluir esta localização do banco?':'Delete this location from the bank?','Erro ao excluir localização.':'Error deleting location.',
+    'Não foi possível iniciar uma partida aleatória.':'Couldn’t start a random game.','O banco ainda está vazio.':'The bank is still empty.',
+    'Não foi possível exportar o banco.':'Couldn’t export the bank.','A distância máxima precisa ser maior que zero.':'The maximum distance must be greater than zero.',
+    'Informe latitude entre -90 e 90 e longitude entre -180 e 180.':'Enter a latitude between -90 and 90 and a longitude between -180 and 180.',
+    'Selecione exatamente seis imagens do panorama.':'Select exactly six panorama images.',
+    'A imagem 360° deve ter proporção próxima de 2:1.':'The 360° image must have a ratio close to 2:1.',
+    'Essa localização já estava no banco; não foi duplicada.':'This location was already in the bank; it wasn’t duplicated.',
+    'Adicione pelo menos uma rodada antes de exportar ou jogar.':'Add at least one round before exporting or playing.',
+    'Esse arquivo não parece ser um pacote BlockGuess de mapa-múndi válido. Crie/exporte novamente o desafio nesta versão.':'This file doesn’t look like a valid BlockGuess world-map pack. Create/export the challenge again in this version.',
+    'O pacote tem uma distância máxima inválida.':'The pack has an invalid maximum distance.',
+    'Não foi possível importar o pacote.':'Couldn’t import the pack.',
+    'Catálogo não publicado.':'Catalog not published.','Ainda não há desafios publicados.':'No published challenges yet.',
+    'O catálogo de desafios aparece quando este site estiver publicado. Também é possível importar um pacote JSON acima.':'The challenge catalog appears once this site is published. You can also import a JSON pack above.',
+    'Nome de arquivo inválido no catálogo.':'Invalid file name in the catalog.','Não foi possível baixar este desafio.':'Couldn’t download this challenge.',
+    'Erro ao abrir desafio publicado.':'Error opening published challenge.','Desafio Minecraft':'Minecraft Challenge',
+    'Clique no mapa para soltar seu pin ou informe uma latitude e longitude válidas.':'Click the map to drop your pin or enter a valid latitude and longitude.',
+    'Remover todas as rodadas?':'Remove all rounds?','Apagar os recordes salvos neste navegador?':'Delete the high scores saved in this browser?',
+    'Selecione uma imagem.':'Select an image.','O arquivo precisa ser uma imagem.':'The file must be an image.',
+    'Não foi possível ler a imagem.':'Couldn’t read the image.','Uma das imagens do panorama não pôde ser aberta.':'One of the panorama images couldn’t be opened.',
+    'Este navegador não oferece IndexedDB. Abra o BlockGuess no Chrome ou Edge.':'This browser doesn’t support IndexedDB. Open BlockGuess in Chrome or Edge.',
+    'Não foi possível abrir o banco de localizações.':'Couldn’t open the location bank.',
+    'O banco está aberto em outra aba. Feche as outras abas do BlockGuess e tente novamente.':'The bank is open in another tab. Close other BlockGuess tabs and try again.',
+    'Falha ao acessar o banco de localizações.':'Failed to access the location bank.',
+    'Não foi possível salvar as imagens no banco.':'Couldn’t save the images to the bank.','O salvamento foi cancelado.':'Saving was cancelled.',
+    'Não foi possível remover a localização.':'Couldn’t remove the location.','A remoção foi cancelada.':'Removal was cancelled.',
+    'Não foi possível carregar a API do Google Maps. Verifique a conexão e a chave.':'Couldn’t load the Google Maps API. Check your connection and key.',
+    'O Google Maps demorou demais para responder.':'Google Maps took too long to respond.',
+    ' Usando o mapa alternativo.':' Using the fallback map.',
+    'CANADÁ':'CANADA','ESTADOS UNIDOS':'UNITED STATES','MÉXICO':'MEXICO','BRASIL':'BRAZIL','EUROPA':'EUROPE','ÁFRICA':'AFRICA','RÚSSIA':'RUSSIA','ÍNDIA':'INDIA','AUSTRÁLIA':'AUSTRALIA',
+    'ISLÂNDIA':'ICELAND','SUÉCIA':'SWEDEN','FINLÂNDIA':'FINLAND','NORUEGA':'NORWAY','ESPANHA':'SPAIN','FRANÇA':'FRANCE','ALEMANHA':'GERMANY','POLÔNIA':'POLAND','ITÁLIA':'ITALY','GRÉCIA':'GREECE','UCRÂNIA':'UKRAINE','TURQUIA':'TURKEY','ARGÉLIA':'ALGERIA','MARROCOS':'MOROCCO','EGITO':'EGYPT','NIGÉRIA':'NIGERIA','ETIÓPIA':'ETHIOPIA','R.D. CONGO':'DR CONGO','TANZÂNIA':'TANZANIA','ÁFRICA DO SUL':'SOUTH AFRICA','ARÁBIA SAUDITA':'SAUDI ARABIA','IRÃ':'IRAN','PAQUISTÃO':'PAKISTAN','CAZAQUISTÃO':'KAZAKHSTAN','MONGÓLIA':'MONGOLIA','JAPÃO':'JAPAN','COREIA DO SUL':'SOUTH KOREA','VIETNÃ':'VIETNAM','TAILÂNDIA':'THAILAND','INDONÉSIA':'INDONESIA','NOVA ZELÂNDIA':'NEW ZEALAND','AMÉRICA CENTRAL':'CENTRAL AMERICA','COLÔMBIA':'COLOMBIA',
+    'Cidade do México':'Mexico City','Brasília':'Brasilia','Londres':'London','Berlim':'Berlin','Roma':'Rome','Madri':'Madrid','Lisboa':'Lisbon','Estocolmo':'Stockholm','Moscou':'Moscow','Cairo':'Cairo','Nairóbi':'Nairobi','Joanesburgo':'Johannesburg','Riad':'Riyadh','Nova Délhi':'New Delhi','Singapura':'Singapore','Pequim':'Beijing','Xangai':'Shanghai','Tóquio':'Tokyo','Seul':'Seoul','Jacarta':'Jakarta'
+  }));
+  const RULES = [
+    [/Você precisa salvar pelo menos 5 localizações\. Atualmente há (\d+)\./g,'You need to save at least 5 locations. There are currently $1.'],
+    [/Localização salva no banco \((\d+) no total\)\./g,'Location saved to the bank ($1 total).'],
+    [/Latitude\/longitude inválidas na rodada (\d+)\./g,'Invalid latitude/longitude in round $1.'],
+    [/Imagens ausentes na rodada (\d+)\./g,'Missing images in round $1.'],
+    [/A rodada (\d+) precisa de seis faces\./g,'Round $1 needs six faces.'],
+    [/Formato de imagem desconhecido na rodada (\d+)\./g,'Unknown image format in round $1.'],
+    [/(\d+) nova\(s\) localização\(ões\) adicionada\(s\) ao banco\./g,'$1 new location(s) added to the bank.'],
+    [/Não foi possível copiar os locais para o banco: /g,'Couldn’t copy the locations to the bank: '],
+    [/erro de armazenamento/g,'storage error'],
+    [/Você concluiu (\d+) rodadas\./g,'You completed $1 rounds.'],
+    [/, desafio concluído!/g,', challenge complete!'],
+    [/Local selecionado: /g,'Selected location: '],
+    [/Rodada (\d+) de (\d+)/g,'Round $1 of $2'],
+    [/Rodada sem nome/g,'Unnamed round'],
+    [/Rodada (\d+)/g,'Round $1'],
+    [/Local sem nome/g,'Unnamed location'],
+    [/\b1 localização salva/g,'1 location saved'],[/(\d+) localizações salvas/g,'$1 locations saved'],
+    [/\b1 localização disponível/g,'1 location available'],[/(\d+) localizações disponíveis/g,'$1 locations available'],
+    [/\b1 localização\b/g,'1 location'],[/(\d+) localizações/g,'$1 locations'],
+    [/ · precisa de 5 para iniciar/g,' · needs 5 to start'],
+    [/ · salvo neste navegador/g,' · saved in this browser'],
+    [/ · temporário nesta aba/g,' · temporary in this tab'],
+    [/ · modo temporário/g,' · temporary mode'],
+    [/Partida aleatória · 5 locais/g,'Random game · 5 locations'],
+    [/panorama cúbico/g,'cube panorama'],[/panorama 360°/g,'360° panorama'],[/imagem comum/g,'regular image'],
+    [/Alvo: /g,'Target: '],
+    [/Várias rodadas/g,'Several rounds'],[/(\d+) rodadas/g,'$1 rounds']
+  ];
+  function tr(str) {
+    if (LANG !== 'en' || str == null) return str;
+    const s = String(str), t = s.trim();
+    if (!t) return s;
+    if (EXACT.has(t)) return s.replace(t, EXACT.get(t));
+    let out = s;
+    for (const [re, rp] of RULES) out = out.replace(re, rp);
+    return out;
+  }
+  const _alert = window.alert.bind(window), _confirm = window.confirm.bind(window), _prompt = window.prompt.bind(window);
+  window.alert = (m) => _alert(tr(m));
+  window.confirm = (m) => _confirm(tr(m));
+  window.prompt = (m, d) => _prompt(tr(m), d == null ? d : tr(d));
+  const I18N_ATTRS = ['placeholder', 'aria-label', 'alt', 'title'];
+  function i18nText(node) {
+    const v = node.nodeValue;
+    if (!v || !/[A-Za-zÀ-ú]/.test(v)) return;
+    if (LANG === 'en') {
+      if (node.__en === v) return;
+      const t = tr(v);
+      if (t !== v) { node.__pt = v; node.__en = t; node.nodeValue = t; }
+    } else if (node.__pt !== undefined && node.__en === v) {
+      node.nodeValue = node.__pt; delete node.__pt; delete node.__en;
+    }
+  }
+  function i18nWalk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { i18nText(root); return; }
+    if (root.nodeType !== 1 || root.tagName === 'SCRIPT' || root.tagName === 'STYLE') return;
+    I18N_ATTRS.forEach(a => {
+      if (!root.hasAttribute(a)) return;
+      const cur = root.getAttribute(a);
+      root.__ptAttr = root.__ptAttr || {};
+      if (LANG === 'en') {
+        const t = tr(cur);
+        if (t !== cur) { root.__ptAttr[a] = cur; root.setAttribute(a, t); }
+      } else if (root.__ptAttr[a] !== undefined) { root.setAttribute(a, root.__ptAttr[a]); delete root.__ptAttr[a]; }
+    });
+    root.childNodes.forEach(i18nWalk);
+  }
+  function setLanguage(next) {
+    LANG = next === 'pt' ? 'pt' : 'en';
+    try { localStorage.setItem('blockguess_lang', LANG); } catch (_) {}
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+    document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === LANG));
+    const title = $('packTitle');
+    if (title) {
+      if (LANG === 'en' && title.value === 'Meu mundo de Minecraft') title.value = 'My Minecraft world';
+      if (LANG === 'pt' && title.value === 'My Minecraft world') title.value = 'Meu mundo de Minecraft';
+    }
+    i18nWalk(document.body);
+    document.body.querySelectorAll('select option').forEach(i18nWalk);
+  }
+  new MutationObserver(muts => {
+    if (LANG !== 'en') return;
+    muts.forEach(m => {
+      if (m.type === 'characterData') i18nText(m.target);
+      else m.addedNodes.forEach(i18nWalk);
+    });
+  }).observe(document.body, {childList:true, subtree:true, characterData:true});
   // Optional site-wide Google Maps key. Set once before publishing; all visitors will use the same key.
   // Leave empty to use Esri / OpenStreetMap tiles. Restrict a configured key to your website's HTTP referrers.
   const SITE_GOOGLE_MAPS_API_KEY = '';
@@ -425,7 +609,7 @@
   let currentRoundIndex = 0;
   let currentGuess = null;
   let results = [];
-  let playerName = 'Jogador';
+  let playerName = 'Player';
   let panoramaRenderer = null;
   let cubeImagesCache = [];
   let singleImageCache = null;
@@ -508,11 +692,15 @@
   function showView(which) {
     views.forEach(id => $(id).classList.toggle('hidden', id !== which));
     setGeoGuessrMode(which==='playView');
+    if(which!=='playView') { const cw=$('compassWidget'); if(cw) cw.classList.add('hidden'); }
     tabs.home.classList.toggle('active', which === 'homeView' || which === 'playView' || which === 'finishView');
     tabs.create.classList.toggle('active', which === 'createView');
     if (which === 'homeView') renderLeaderboard();
   }
-  function fmt(n) { return Number(n).toLocaleString('pt-BR', {maximumFractionDigits:2}); }
+  function fmtDistance(km) {
+    return km<1 ? `${Math.round(km*1000)} m` : `${fmt(km)} km`;
+  }
+  function fmt(n) { return Number(n).toLocaleString(locale(), {maximumFractionDigits:2}); }
   function validFinite(v) { return Number.isFinite(Number(v)); }
   function readDataURL(file) {
     return new Promise((resolve, reject) => {
@@ -735,7 +923,7 @@
       draftRounds.push(newRound);
       renderRoundList();
       await renderLocationBank();
-      $('roundName').value=''; $('targetLat').value=''; $('targetLng').value=''; if(targetPickerMarker && targetMap){targetMap.removeLayer(targetPickerMarker);targetPickerMarker=null;} if(targetFallbackMap)targetFallbackMap.setTarget(null); $('targetPickerStatus').textContent='Aproxime o mapa e clique no local onde o panorama foi capturado.';
+      $('roundName').value=''; $('targetLat').value=''; $('targetLng').value=''; if(targetPickerMarker && targetMap){targetMap.removeLayer(targetPickerMarker);targetPickerMarker=null;} if(targetFallbackMap)targetFallbackMap.setTarget(null); $('targetPickerStatus').textContent='';
       ['cubeFiles','equirectFile','singleFile'].forEach(id => $(id).value='');
       feedback.textContent = saved.added ? `Localização salva no banco (${saved.total} no total).` : 'Essa localização já estava no banco; não foi duplicada.';
     } catch (e) { feedback.textContent = e.message; }
@@ -828,7 +1016,7 @@
   function startGame(pack) {
     try { activePack=validatePack(pack); } catch(e) { alert(e.message); return; }
     currentRoundIndex=0; results=[]; currentGuess=null; isRevealed=false;
-    playerName=prompt('Qual é o seu nome?', 'Jogador')?.trim() || 'Jogador';
+    playerName=prompt('Qual é o seu nome?', 'Jogador')?.trim() || tr('Jogador');
     $('playTitle').textContent=activePack.title;
     showView('playView');
     renderCurrentRound();
@@ -850,13 +1038,14 @@
     renderProgress();
     await setPanorama(r.panorama);
     drawWorldMap();
+    resetMapView();
     updatePreviewScore();
   }
 
   function updateCompass(yaw, mode) {
     const widget=$('compassWidget');
     if(!widget) return;
-    if(mode==='single') { widget.classList.add('hidden'); return; }
+    if(mode==='single' || !$('playView').classList.contains('geoguessr-mode')) { widget.classList.add('hidden'); return; }
     widget.classList.remove('hidden');
     // panorama_0 faces south at yaw=0; positive yaw rotates toward east (+X).
     const bearing=((180-yaw*180/Math.PI)%360+360)%360;
@@ -1171,6 +1360,16 @@
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(render).observe(viewport);
     window.setTimeout(render,0);
     return {
+      resetView() { zoom=1; panX=0; panY=0; render(); },
+      fitPoints(a,b) {
+        const w=Math.max(1,viewport.clientWidth), h=Math.max(1,viewport.clientHeight);
+        fitScale=Math.min(w/1800,h/900);
+        const pa=project(a.lat,a.lng), pb=project(b.lat,b.lng);
+        const dx=Math.max(Math.abs(pa.x-pb.x),4), dy=Math.max(Math.abs(pa.y-pb.y),4);
+        zoom=Math.max(1,Math.min(12,0.5*Math.min(w/(dx*fitScale),h/(dy*fitScale))));
+        const scale=fitScale*zoom, cx=(pa.x+pb.x)/2, cy=(pa.y+pb.y)/2;
+        panX=(900-cx)*scale; panY=(450-cy)*scale; render();
+      },
       setPoints(g,t,r) { guess=g||null; target=t||null; revealed=!!r; render(); },
       setGuess(g) { guess=g||null; render(); },
       setTarget(t) { target=t||null; render(); }
@@ -1308,8 +1507,6 @@
           const path=[{lat:currentGuess.lat,lng:currentGuess.lng},target];
           if(!googleResultLine) googleResultLine=new google.maps.Polyline({map:googleGuessMap,path,geodesic:true,strokeColor:'#f4cd72',strokeOpacity:.95,strokeWeight:3});
           else {googleResultLine.setPath(path);googleResultLine.setMap(googleGuessMap);}
-          const bounds=new google.maps.LatLngBounds(); path.forEach(p=>bounds.extend(p));
-          googleGuessMap.fitBounds(bounds,48);
         }
       } else {
         if(googleTargetMarker) googleTargetMarker.setMap(null);
@@ -1335,13 +1532,33 @@
         const pts=[[currentGuess.lat,currentGuess.lng],[r.targetLat,r.targetLng]];
         if (!resultLine) resultLine=L.polyline(pts,{color:'#f4cd72',weight:3,dashArray:'7 7'}).addTo(guessMap);
         else resultLine.setLatLngs(pts);
-        const bounds=L.latLngBounds(pts);
-        guessMap.fitBounds(bounds.pad(0.22),{maxZoom:6,animate:true});
       }
     } else {
       if (targetMarker) {guessMap.removeLayer(targetMarker);targetMarker=null;}
       if (resultLine) {guessMap.removeLayer(resultLine);resultLine=null;}
     }
+  }
+  function resetMapView() {
+    const widget=$('geoMapWidget'); if(widget) widget.classList.remove('expanded');
+    window.setTimeout(()=>{
+      if(googleGuessMap && window.google && google.maps) { google.maps.event.trigger(googleGuessMap,'resize'); googleGuessMap.setCenter({lat:18,lng:0}); googleGuessMap.setZoom(2); }
+      else if(guessMap) { guessMap.invalidateSize({pan:false}); guessMap.fitBounds(WORLD_BOUNDS,{padding:[8,8],animate:false}); }
+      else if(guessFallbackMap && guessFallbackMap.resetView) guessFallbackMap.resetView();
+    },280);
+  }
+  function fitRevealView() {
+    if(!isRevealed || !activePack || !currentGuess) return;
+    const r=activePack.rounds[currentRoundIndex];
+    const a={lat:currentGuess.lat,lng:currentGuess.lng}, b={lat:Number(r.targetLat),lng:Number(r.targetLng)};
+    if(googleGuessMap && window.google && google.maps) {
+      google.maps.event.trigger(googleGuessMap,'resize');
+      const bounds=new google.maps.LatLngBounds(); bounds.extend(a); bounds.extend(b);
+      googleGuessMap.fitBounds(bounds,60);
+      const l=google.maps.event.addListenerOnce(googleGuessMap,'idle',()=>{ if(googleGuessMap.getZoom()>15) googleGuessMap.setZoom(15); });
+    } else if(guessMap) {
+      guessMap.invalidateSize({pan:false});
+      guessMap.fitBounds(L.latLngBounds([[a.lat,a.lng],[b.lat,b.lng]]),{padding:[60,60],maxZoom:15,animate:true});
+    } else if(guessFallbackMap && guessFallbackMap.fitPoints) guessFallbackMap.fitPoints(a,b);
   }
   function setGuess(lat,lng) {
     if (isRevealed) return;
@@ -1376,6 +1593,9 @@
     isRevealed=true;$('submitGuess').disabled=true;$('submitGuess').textContent='Palpite confirmado';
     $('geoGuessButton').disabled=true;$('geoGuessButton').textContent='GUESS ENVIADO';
     $('roundResult').classList.remove('hidden');$('roundResultScore').textContent=fmt(score);
+    $('roundResultDistance').textContent=fmtDistance(d);
+    $('geoMapWidget').classList.add('expanded');
+    window.setTimeout(fitRevealView,60); window.setTimeout(fitRevealView,360);
     $('nextRound').textContent=currentRoundIndex===activePack.rounds.length-1?'Ver resultado final':'Próxima rodada';
     $('totalScore').textContent=fmt(results.reduce((s,a)=>s+a.score,0));drawWorldMap();
   }
@@ -1453,7 +1673,8 @@
     $('finishTitle').textContent=`${playerName}, desafio concluído!`;
     $('finishSubtitle').textContent=`Você concluiu ${activePack.rounds.length} rodadas.`;
     $('finalScore').textContent=`${fmt(total)} pts`;
-    saveScore({name:playerName,pack:activePack.title,score:total,date:new Date().toLocaleDateString('pt-BR')});
+    $('finalBreakdown').innerHTML=results.map((r,i)=>`<div class="leader-row"><div class="rank">#${i+1}</div><div><strong>${escapeHTML(r.round)}</strong><div class="small muted">${escapeHTML(fmtDistance(r.distance))}</div></div><div><strong>${fmt(r.score)}</strong></div></div>`).join('');
+    saveScore({name:playerName,pack:activePack.title,score:total,date:new Date().toLocaleDateString(locale())});
     showView('finishView');
   }
   function resetBuilderInputs() { draftRounds=[];$('targetLat').value='';$('targetLng').value='';$('roundName').value='';if(targetPickerMarker&&targetMap){targetMap.removeLayer(targetPickerMarker);targetPickerMarker=null;}if(googleTargetPickerMarker)googleTargetPickerMarker.setMap(null);if(targetFallbackMap)targetFallbackMap.setTarget(null);renderRoundList(); }
@@ -1488,7 +1709,9 @@
   $('targetLat').addEventListener('input',syncTargetMarker);$('targetLng').addEventListener('input',syncTargetMarker);
   $('playAgain').addEventListener('click',()=>startGame(activePack));$('finishHome').addEventListener('click',()=>showView('homeView'));
   $('clearScores').addEventListener('click',()=>{if(confirm('Apagar os recordes salvos neste navegador?')){try{localStorage.removeItem('blockguess_scores');}catch(e){console.warn('Armazenamento local indisponível.',e);}renderLeaderboard();}});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.lang)));
   setImageMode();renderRoundList();renderLeaderboard();loadPublishedChallenges();renderLocationBank();
+  setLanguage(LANG);
 })();
 </script>
 </body>
