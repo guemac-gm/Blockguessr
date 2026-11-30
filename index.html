@@ -257,7 +257,7 @@
 
   <nav class="tabs" aria-label="Navegação principal">
     <button class="tab active" id="tabPlay" type="button">Jogar</button>
-    <button class="tab" id="tabCreate" type="button">Criar desafio</button>
+    <button class="tab" id="tabCreate" type="button">Adicionar localização</button>
   </nav>
 
   <main>
@@ -267,9 +267,9 @@
       </div>
       <div class="panel hero">
         <div class="actions">
-          <button class="btn primary" id="homeCreate">＋ Criar um desafio</button>
-          <label class="btn ghost" for="homeImport">Importar pacote de jogo</label>
-          <input class="hidden" id="homeImport" type="file" accept=".json,application/json" />
+          <button class="btn primary" id="homeCreate">＋ Adicionar localização</button>
+          <label class="btn ghost" for="homeImport">Importar para o banco</label>
+          <input class="hidden" id="homeImport" type="file" accept=".json,application/json" multiple />
         </div>
       </div>
       <div class="panel" id="homeLocationBankPanel" style="margin-top:16px">
@@ -284,7 +284,7 @@
         <div id="publishedChallengesList"><div class="empty">Carregando desafios publicados…</div></div>
       </div>
       <div class="panel hidden" id="recentPackPanel">
-        <div class="section-head"><div><h3 style="margin:0">Pacote carregado</h3><div class="small muted" id="recentPackMeta"></div></div><button class="btn primary" id="playLoadedPack">Jogar agora</button></div>
+        <div class="section-head"><div><h3 style="margin:0">Importado para o banco</h3><div class="small muted" id="recentPackMeta" style="white-space:pre-line"></div></div></div>
       </div>
       <div class="panel" id="leaderboardPanel">
         <div class="section-head"><div><h3 style="margin:0">Recordes neste navegador</h3><div class="small muted">Resultados locais deste dispositivo.</div></div><button class="btn small ghost" id="clearScores">Limpar</button></div>
@@ -294,15 +294,11 @@
 
     <section id="createView" class="hidden">
       <div class="panel">
-        <div class="section-head"><div><div class="eyebrow">Editor de desafio</div><h2 style="font-size:25px;margin:5px 0">Monte seu desafio</h2></div><button class="btn small ghost" id="backHome">Voltar</button></div>
+        <div class="section-head"><div><div class="eyebrow">Banco de localizações</div><h2 style="font-size:25px;margin:5px 0">Adicionar localização</h2></div><button class="btn small ghost" id="backHome">Voltar</button></div>
+        <div class="info hidden" id="editBanner" style="margin-bottom:12px"><span>Editando:</span> <b id="editName"></b><div class="small">Se não selecionar novas imagens, as atuais serão mantidas.</div></div>
+        <div class="section-head"><div><h3 style="margin:0">Adicionar localização</h3></div></div>
         <div class="grid">
-          <div class="field"><label for="packTitle">Nome do desafio</label><input id="packTitle" maxlength="70" value="Meu mundo de Minecraft" /></div>
-          <div class="field"><label for="maxDistance">Distância máxima (Dmax, em km)</label><input id="maxDistance" type="number" min="1" step="1" value="20015" /></div>
-        </div>
-        <div class="divider"></div>
-        <div class="section-head"><div><h3 style="margin:0">Adicionar rodada</h3></div></div>
-        <div class="grid">
-          <div class="field"><label for="roundName">Nome / identificação da rodada</label><input id="roundName" maxlength="50" placeholder="Ex.: Vila perto do spawn" /></div>
+          <div class="field"><label for="roundName">Nome da localização</label><input id="roundName" maxlength="50" placeholder="Ex.: Vila perto do spawn" /></div>
           <div class="grid" style="gap:10px">
             <div class="field"><label for="targetLat">Latitude correta</label><input id="targetLat" type="number" min="-90" max="90" step="any" placeholder="Ex.: 40.7128" /></div>
             <div class="field"><label for="targetLng">Longitude correta</label><input id="targetLng" type="number" min="-180" max="180" step="any" placeholder="Ex.: -74.0060" /></div>
@@ -319,17 +315,11 @@
         </div>
         <div id="equirectFields" class="field hidden" style="margin-top:12px"><label for="equirectFile">Imagem equiretangular 360°</label><input id="equirectFile" type="file" accept="image/*" /><div class="small muted">Imagem contínua com 360° na horizontal e 180° na vertical, normalmente 2:1.</div></div>
         <div id="singleFields" class="field hidden" style="margin-top:12px"><label for="singleFile">Screenshot / imagem</label><input id="singleFile" type="file" accept="image/*" /><div class="small muted">A imagem aparece sem navegação 360°.</div></div>
-        <div class="actions" style="margin-top:16px"><button class="btn primary" id="addRound">＋ Salvar localização no banco</button><span class="small muted" id="uploadFeedback"></span></div>
+        <div class="actions" style="margin-top:16px"><button class="btn primary" id="addRound">＋ Salvar localização no banco</button><button class="btn ghost hidden" id="cancelEdit" type="button">Cancelar edição</button><span class="small muted" id="uploadFeedback"></span></div>
         <div class="divider"></div>
-        <div class="section-head"><div><h3 style="margin:0">Locais desta montagem</h3><div class="small muted" id="roundCount">0 localizações</div></div><button class="btn small ghost" id="clearRounds">Limpar lista</button></div>
-        <div id="roundList"><div class="empty">Adicione a primeira localização acima.</div></div>
-        <div class="divider"></div>
-        <div class="section-head"><div><h3 style="margin:0">Banco salvo neste navegador</h3><div class="small muted" id="bankCount">Carregando…</div></div><div class="actions"><button class="btn small" id="exportLocationBank" type="button">Exportar banco</button><button class="btn small primary" id="playRandom5Builder" type="button" disabled>Jogar 5 aleatórias</button></div></div>
+        <div class="section-head"><div><h3 style="margin:0">Banco salvo neste navegador</h3><div class="small muted" id="bankCount">Carregando…</div></div><div class="actions"><label class="btn small ghost" for="bankImport">Importar para o banco</label><input class="hidden" id="bankImport" type="file" accept=".json,application/json" multiple /><button class="btn small" id="exportLocationBank" type="button">Exportar banco</button><button class="btn small primary" id="playRandom5Builder" type="button" disabled>Jogar 5 aleatórias</button></div></div>
         <div id="locationBankList"><div class="empty">Suas localizações salvas aparecerão aqui.</div></div>
         <div class="small muted" style="margin-top:9px">O banco fica salvo neste navegador e neste dispositivo. Para usar em outro computador, exporte um pacote e importe nele.</div>
-        <div class="divider"></div>
-        <div class="info warn">As imagens e localizações ficam armazenadas no banco local deste navegador. Para compartilhar desafios com outras pessoas, a etapa de hospedagem precisará de um banco de dados online. O pacote JSON continua disponível para backup e transferência.</div>
-        <div class="actions" style="margin-top:15px"><button class="btn primary" id="exportPack">Exportar pacote de jogo</button><button class="btn" id="testPack">Jogar locais desta montagem</button></div>
       </div>
     </section>
 
@@ -411,6 +401,12 @@
   try { const saved = localStorage.getItem('blockguess_lang'); if (saved === 'pt' || saved === 'en') LANG = saved; } catch (_) {}
   const locale = () => LANG === 'en' ? 'en-US' : 'pt-BR';
   const EXACT = new Map(Object.entries({
+    'Banco de localizações':'Location bank',
+    'Adicionar ao banco':'Add to bank','＋ Adicionar ao banco':'＋ Add to bank','Importar para o banco':'Import to bank','Importado para o banco':'Imported to bank',
+    'Adicionar localização':'Add location','Testar':'Test','＋ Adicionar localização':'＋ Add location','Nome da localização':'Location name','Editar':'Edit','Excluir':'Delete','Salvar alterações':'Save changes','Cancelar edição':'Cancel edit',
+    'Editando:':'Editing:','Se não selecionar novas imagens, as atuais serão mantidas.':'If you don’t select new images, the current ones are kept.',
+    'Localização atualizada.':'Location updated.','Outra localização igual já existe no banco.':'Another identical location is already in the bank.',
+    'Localização não encontrada no banco.':'Location not found in the bank.','Não foi possível salvar as alterações.':'Couldn’t save the changes.',
     'Adivinhe onde no planeta esta paisagem foi encontrada.':'Guess where on Earth this landscape was found.',
     'DESAFIOS DE LOCALIZAÇÃO · MINECRAFT':'LOCATION CHALLENGES · MINECRAFT',
     'Jogar':'Play','Criar desafio':'Create challenge','＋ Criar um desafio':'＋ Create a challenge',
@@ -512,6 +508,7 @@
     [/(\d+) nova\(s\) localização\(ões\) adicionada\(s\) ao banco\./g,'$1 new location(s) added to the bank.'],
     [/Não foi possível copiar os locais para o banco: /g,'Couldn’t copy the locations to the bank: '],
     [/erro de armazenamento/g,'storage error'],
+    [/Você concluiu 1 rodadas\./g,'You completed 1 round.'],
     [/Você concluiu (\d+) rodadas\./g,'You completed $1 rounds.'],
     [/, desafio concluído!/g,', challenge complete!'],
     [/Local selecionado: /g,'Selected location: '],
@@ -603,7 +600,6 @@
   function normalizeLongitude(value) { return wrapRange(Number(value), -180, 180); }
   const views = ['homeView','createView','playView','finishView'];
   const tabs = {home: $('tabPlay'), create: $('tabCreate')};
-  let draftRounds = [];
   let loadedPack = null;
   let activePack = null;
   let currentRoundIndex = 0;
@@ -620,6 +616,7 @@
   let googleMapsLoadPromise = null;
   let targetMap = null, targetPickerMarker = null;
   let guessFallbackMap = null, targetFallbackMap = null;
+  let editingId = null, editingRecord = null;
   let locationDbPromise = null;
   let usingVolatileLocationStore = false;
   let volatileLocationRecords = [];
@@ -805,6 +802,24 @@
     }
     return {added:toSave.length, total:existing.length+toSave.length};
   }
+  async function updateLocationRecord(id, data) {
+    const existing=await getLocationRecords();
+    const old=existing.find(r=>r.id===id);
+    if(!old) throw new Error('Localização não encontrada no banco.');
+    const rec=Object.assign({},old,{name:String(data.name||old.name),targetLat:Number(data.targetLat),targetLng:normalizeLongitude(data.targetLng),panorama:data.panorama});
+    rec.fingerprint=locationFingerprint(rec);
+    if(existing.some(r=>r.id!==id && r.fingerprint===rec.fingerprint)) throw new Error('Outra localização igual já existe no banco.');
+    if(usingVolatileLocationStore) { volatileLocationRecords=volatileLocationRecords.map(r=>r.id===id?rec:r); return rec; }
+    const db=await openLocationDatabase();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(LOCATIONS_STORE,'readwrite');
+      tx.objectStore(LOCATIONS_STORE).put(rec);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error||new Error('Não foi possível salvar as alterações.'));
+      tx.onabort=()=>reject(tx.error||new Error('Não foi possível salvar as alterações.'));
+    });
+    return rec;
+  }
   async function deleteLocationRecord(id) {
     if(usingVolatileLocationStore) volatileLocationRecords=volatileLocationRecords.filter(record=>record.id!==id);
     else {
@@ -832,11 +847,19 @@
       $('playRandom5Builder').disabled=count<5;
       if(!list) return;
       if(!count) {list.innerHTML='<div class="empty">Ainda não há localizações salvas. Adicione imagens e coordenadas acima.</div>';return;}
-      list.innerHTML=records.map(record=>`<div class="bank-card"><div><strong>${escapeHTML(record.name)}</strong><div class="meta">${Number(record.targetLat).toFixed(4)}°, ${Number(record.targetLng).toFixed(4)}° · ${record.panorama.type==='cube'?'panorama cúbico':record.panorama.type==='equirect'?'panorama 360°':'imagem comum'}</div></div><button class="btn danger small" type="button" data-delete-location="${escapeHTML(record.id)}">Excluir</button></div>`).join('');
+      list.innerHTML=records.map(record=>`<div class="bank-card"><div><strong>${escapeHTML(record.name)}</strong><div class="meta">${Number(record.targetLat).toFixed(4)}°, ${Number(record.targetLng).toFixed(4)}° · ${record.panorama.type==='cube'?'panorama cúbico':record.panorama.type==='equirect'?'panorama 360°':'imagem comum'}</div></div><div class="actions" style="gap:6px;flex-wrap:nowrap"><button class="btn primary small" type="button" data-play-location="${escapeHTML(record.id)}">Testar</button><button class="btn small" type="button" data-edit-location="${escapeHTML(record.id)}">Editar</button><button class="btn danger small" type="button" data-delete-location="${escapeHTML(record.id)}">Excluir</button></div></div>`).join('');
+      list.querySelectorAll('[data-play-location]').forEach(button=>button.addEventListener('click',()=>{
+        const record=records.find(r=>r.id===button.dataset.playLocation); if(!record) return;
+        let maxDistance=20015; try { maxDistance=getMaxDistance(); } catch(_) {}
+        startGame({format:'blockguess-pack',version:2,title:record.name,maxDistance,rounds:[{name:record.name,targetLat:record.targetLat,targetLng:record.targetLng,panorama:record.panorama}],test:true},true);
+      }));
+      list.querySelectorAll('[data-edit-location]').forEach(button=>button.addEventListener('click',()=>{
+        const record=records.find(r=>r.id===button.dataset.editLocation); if(record) startEdit(record);
+      }));
       list.querySelectorAll('[data-delete-location]').forEach(button=>button.addEventListener('click',async()=>{
         if(!confirm('Excluir esta localização do banco?')) return;
         button.disabled=true;
-        try { await deleteLocationRecord(button.dataset.deleteLocation); }
+        try { if(editingId===button.dataset.deleteLocation) cancelEdit(); await deleteLocationRecord(button.dataset.deleteLocation); }
         catch(error) { alert(error.message||'Erro ao excluir localização.'); button.disabled=false; }
       }));
     } catch(error) {
@@ -846,7 +869,7 @@
       if(list) list.innerHTML=`<div class="empty">${escapeHTML(error.message||'Não foi possível acessar o banco local.')}</div>`;
     }
   }
-  async function playRandomFive() {
+  async function playRandomFive(keepName) {
     try {
       const records=await getLocationRecords();
       if(records.length<5) { alert(`Você precisa salvar pelo menos 5 localizações. Atualmente há ${records.length}.`); return; }
@@ -857,7 +880,7 @@
       const rounds=selected.map(record=>({name:record.name,targetLat:record.targetLat,targetLng:record.targetLng,panorama:record.panorama}));
       let maxDistance=20015;
       try { maxDistance=getMaxDistance(); } catch(_) {}
-      startGame({format:'blockguess-pack',version:2,title:'Partida aleatória · 5 locais',maxDistance,rounds});
+      startGame({format:'blockguess-pack',version:2,title:'Partida aleatória · 5 locais',maxDistance,rounds,random:true},!!keepName);
     } catch(error) { alert(error.message||'Não foi possível iniciar uma partida aleatória.'); }
   }
 
@@ -872,9 +895,7 @@
   }
 
   function getMaxDistance() {
-    const d = Number($('maxDistance').value);
-    if (!Number.isFinite(d) || d <= 0) throw new Error('A distância máxima precisa ser maior que zero.');
-    return d;
+    return 20015;
   }
   function setImageMode() {
     const m = $('imageMode').value;
@@ -882,66 +903,80 @@
     $('equirectFields').classList.toggle('hidden', m !== 'equirect');
     $('singleFields').classList.toggle('hidden', m !== 'single');
   }
-  function renderRoundList() {
-    $('roundCount').textContent = `${draftRounds.length} ${draftRounds.length === 1 ? 'localização' : 'localizações'}`;
-    if (!draftRounds.length) { $('roundList').innerHTML = '<div class="empty">Adicione a primeira rodada acima.</div>'; return; }
-    $('roundList').innerHTML = draftRounds.map((r,i) => `
-      <div class="round-card"><div><strong>${i+1}. ${escapeHTML(r.name || 'Rodada sem nome')}</strong><span>Alvo: ${fmt(r.targetLat)}°, ${fmt(r.targetLng)}° · ${r.panorama.type === 'cube' ? '6 faces' : r.panorama.type === 'equirect' ? 'panorama 360°' : 'imagem comum'}</span></div><button class="btn danger small" data-remove="${i}" type="button">Remover</button></div>`).join('');
-    $('roundList').querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', () => { draftRounds.splice(Number(btn.dataset.remove),1); renderRoundList(); }));
-  }
   function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+  function setEditMode(record) {
+    editingId=record?record.id:null; editingRecord=record||null;
+    $('editBanner').classList.toggle('hidden',!record);
+    $('cancelEdit').classList.toggle('hidden',!record);
+    $('editName').textContent=record?record.name:'';
+    $('addRound').textContent=record?'Salvar alterações':'＋ Salvar localização no banco';
+  }
+  function startEdit(record) {
+    resetBuilderInputs();
+    setEditMode(record);
+    $('roundName').value=record.name;
+    $('targetLat').value=Number(record.targetLat).toFixed(5);
+    $('targetLng').value=Number(record.targetLng).toFixed(5);
+    $('imageMode').value=record.panorama.type; setImageMode();
+    $('uploadFeedback').textContent='';
+    syncTargetMarker();
+    if(targetMap) targetMap.setView([record.targetLat,record.targetLng],4);
+    $('createView').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function cancelEdit() { setEditMode(null); resetBuilderInputs(); $('uploadFeedback').textContent=''; }
   async function addRound() {
     const feedback = $('uploadFeedback'); feedback.textContent = 'Lendo imagens…';
     try {
       const targetLatRaw=$('targetLat').value.trim(), targetLngRaw=$('targetLng').value.trim();
       const targetLat = Number(targetLatRaw), targetLng = Number(targetLngRaw);
       if (!targetLatRaw || !targetLngRaw || !Number.isFinite(targetLat) || !Number.isFinite(targetLng) || targetLat < -90 || targetLat > 90 || targetLng < -180 || targetLng > 180) throw new Error('Informe latitude entre -90 e 90 e longitude entre -180 e 180.');
-      const name = $('roundName').value.trim() || `Rodada ${draftRounds.length+1}`;
+      const name = $('roundName').value.trim() || 'Local sem nome';
       const mode = $('imageMode').value;
+      const editing = !!editingRecord;
       let panorama;
       if (mode === 'cube') {
         const files = Array.from($('cubeFiles').files);
-        if (files.length !== 6) throw new Error('Selecione exatamente seis imagens do panorama.');
-        const indexed = files.map((file, order) => { const match = file.name.match(/panorama[_-]?([0-5])/i); return {file, order, index: match ? Number(match[1]) : null}; });
-        const hasFullSequence = indexed.every(x => x.index !== null) && new Set(indexed.map(x => x.index)).size === 6;
-        const ordered = hasFullSequence ? indexed.sort((a,b) => a.index-b.index) : indexed.sort((a,b) => a.order-b.order);
-        const images = [];
-        for (const item of ordered) images.push(await readDataURL(item.file));
-        panorama = {type:'cube', images};
+        if (editing && files.length === 0) panorama = editingRecord.panorama;
+        else {
+          if (files.length !== 6) throw new Error('Selecione exatamente seis imagens do panorama.');
+          const indexed = files.map((file, order) => { const match = file.name.match(/panorama[_-]?([0-5])/i); return {file, order, index: match ? Number(match[1]) : null}; });
+          const hasFullSequence = indexed.every(x => x.index !== null) && new Set(indexed.map(x => x.index)).size === 6;
+          const ordered = hasFullSequence ? indexed.sort((a,b) => a.index-b.index) : indexed.sort((a,b) => a.order-b.order);
+          const images = [];
+          for (const item of ordered) images.push(await readDataURL(item.file));
+          panorama = {type:'cube', images};
+        }
       } else if (mode === 'equirect') {
-        const src = await readDataURL($('equirectFile').files[0]);
-        const img = await loadImage(src);
-        if (img.width / img.height < 1.7 || img.width / img.height > 2.3) throw new Error('A imagem 360° deve ter proporção próxima de 2:1.');
-        panorama = {type:'equirect', images:[src]};
+        const file = $('equirectFile').files[0];
+        if (editing && !file) panorama = editingRecord.panorama;
+        else {
+          const src = await readDataURL(file);
+          const img = await loadImage(src);
+          if (img.width / img.height < 1.7 || img.width / img.height > 2.3) throw new Error('A imagem 360° deve ter proporção próxima de 2:1.');
+          panorama = {type:'equirect', images:[src]};
+        }
       } else {
-        const src = await readDataURL($('singleFile').files[0]);
-        panorama = {type:'single', images:[src]};
+        const file = $('singleFile').files[0];
+        if (editing && !file) panorama = editingRecord.panorama;
+        else panorama = {type:'single', images:[await readDataURL(file)]};
       }
-      const newRound={name,targetLat,targetLng,panorama};
-      const saved=await saveLocationRecords([newRound]);
-      draftRounds.push(newRound);
-      renderRoundList();
+      if (editing) {
+        await updateLocationRecord(editingId,{name,targetLat,targetLng,panorama});
+        setEditMode(null); resetBuilderInputs();
+        await renderLocationBank();
+        feedback.textContent = 'Localização atualizada.';
+        return;
+      }
+      const saved=await saveLocationRecords([{name,targetLat,targetLng,panorama}]);
       await renderLocationBank();
-      $('roundName').value=''; $('targetLat').value=''; $('targetLng').value=''; if(targetPickerMarker && targetMap){targetMap.removeLayer(targetPickerMarker);targetPickerMarker=null;} if(targetFallbackMap)targetFallbackMap.setTarget(null); $('targetPickerStatus').textContent='';
-      ['cubeFiles','equirectFile','singleFile'].forEach(id => $(id).value='');
+      resetBuilderInputs();
       feedback.textContent = saved.added ? `Localização salva no banco (${saved.total} no total).` : 'Essa localização já estava no banco; não foi duplicada.';
     } catch (e) { feedback.textContent = e.message; }
-  }
-  function makePack() {
-    if (!draftRounds.length) throw new Error('Adicione pelo menos uma rodada antes de exportar ou jogar.');
-    return {format:'blockguess-pack',version:2,title:$('packTitle').value.trim() || 'Desafio Minecraft',maxDistance:getMaxDistance(),rounds:draftRounds};
   }
   function downloadJSON(obj, filename) {
     const blob = new Blob([JSON.stringify(obj)], {type:'application/json'});
     const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }
-  function exportPack() {
-    try {
-      const p=makePack();
-      const slug=(p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'desafio');
-      downloadJSON(p, `${slug}-blockguess.json`);
-    } catch(e) { alert(e.message); }
   }
   function validatePack(p) {
     if (!p || p.format !== 'blockguess-pack' || Number(p.version) !== 2 || !Array.isArray(p.rounds) || !p.rounds.length) throw new Error('Esse arquivo não parece ser um pacote BlockGuess de mapa-múndi válido. Crie/exporte novamente o desafio nesta versão.');
@@ -954,19 +989,23 @@
     });
     return p;
   }
-  async function importPackFile(file) {
-    if (!file) return;
-    try {
-      const raw=await file.text(); const p=validatePack(JSON.parse(raw));
-      loadedPack=p;
-      let bankMessage='';
-      try { const stored=await saveLocationRecords(p.rounds); await renderLocationBank(); bankMessage=`\n${stored.added} nova(s) localização(ões) adicionada(s) ao banco.`; }
-      catch(error) { bankMessage=`\nNão foi possível copiar os locais para o banco: ${error.message||'erro de armazenamento'}`; }
-      $('recentPackPanel').classList.remove('hidden');
-      $('recentPackMeta').textContent=`${p.title} · ${p.rounds.length} rodadas${bankMessage}`;
-      $('playLoadedPack').onclick=()=>startGame(p);
-      startGame(p);
-    } catch(e) { alert(e.message || 'Não foi possível importar o pacote.'); }
+  async function importPackFiles(fileList) {
+    const files=Array.from(fileList||[]); if(!files.length) return;
+    const lines=[]; let anyOk=false;
+    for(const file of files) {
+      try {
+        const raw=await file.text(); const p=validatePack(JSON.parse(raw));
+        let line=`${p.title} · ${p.rounds.length} rodadas`;
+        try { const stored=await saveLocationRecords(p.rounds); line+=`
+${stored.added} nova(s) localização(ões) adicionada(s) ao banco.`; anyOk=true; }
+        catch(error) { line+=`
+Não foi possível copiar os locais para o banco: ${error.message||'erro de armazenamento'}`; }
+        lines.push(line);
+      } catch(e) { lines.push(`${file.name}: ${e.message || 'Não foi possível importar o pacote.'}`); }
+    }
+    await renderLocationBank();
+    $('recentPackPanel').classList.remove('hidden');
+    $('recentPackMeta').textContent=lines.join('\n\n');
   }
   async function loadPublishedChallenges() {
     const root=$('publishedChallengesList');
@@ -1013,10 +1052,10 @@
     $('leaderboard').innerHTML=all.slice(0,8).map((r,i)=>`<div class="leader-row"><div class="rank">#${i+1}</div><div><strong>${escapeHTML(r.name)}</strong><div class="small muted">${escapeHTML(r.pack)} · ${r.date}</div></div><strong>${fmt(r.score)} pts</strong></div>`).join('');
   }
 
-  function startGame(pack) {
+  function startGame(pack, keepName) {
     try { activePack=validatePack(pack); } catch(e) { alert(e.message); return; }
     currentRoundIndex=0; results=[]; currentGuess=null; isRevealed=false;
-    playerName=prompt('Qual é o seu nome?', 'Jogador')?.trim() || tr('Jogador');
+    if(!keepName || !playerName) playerName=prompt('Qual é o seu nome?', playerName||tr('Jogador'))?.trim() || tr('Jogador');
     $('playTitle').textContent=activePack.title;
     showView('playView');
     renderCurrentRound();
@@ -1674,23 +1713,29 @@
     $('finishSubtitle').textContent=`Você concluiu ${activePack.rounds.length} rodadas.`;
     $('finalScore').textContent=`${fmt(total)} pts`;
     $('finalBreakdown').innerHTML=results.map((r,i)=>`<div class="leader-row"><div class="rank">#${i+1}</div><div><strong>${escapeHTML(r.round)}</strong><div class="small muted">${escapeHTML(fmtDistance(r.distance))}</div></div><div><strong>${fmt(r.score)}</strong></div></div>`).join('');
-    saveScore({name:playerName,pack:activePack.title,score:total,date:new Date().toLocaleDateString(locale())});
+    if(!activePack.test) saveScore({name:playerName,pack:activePack.title,score:total,date:new Date().toLocaleDateString(locale())});
     showView('finishView');
   }
-  function resetBuilderInputs() { draftRounds=[];$('targetLat').value='';$('targetLng').value='';$('roundName').value='';if(targetPickerMarker&&targetMap){targetMap.removeLayer(targetPickerMarker);targetPickerMarker=null;}if(googleTargetPickerMarker)googleTargetPickerMarker.setMap(null);if(targetFallbackMap)targetFallbackMap.setTarget(null);renderRoundList(); }
+  function resetBuilderInputs() {
+    $('targetLat').value='';$('targetLng').value='';$('roundName').value='';
+    ['cubeFiles','equirectFile','singleFile'].forEach(id=>{ if($(id)) $(id).value=''; });
+    if(targetPickerMarker&&targetMap){targetMap.removeLayer(targetPickerMarker);targetPickerMarker=null;}
+    if(googleTargetPickerMarker)googleTargetPickerMarker.setMap(null);
+    if(targetFallbackMap)targetFallbackMap.setTarget(null);
+    $('targetPickerStatus').textContent='';
+  }
 
-  $('tabPlay').addEventListener('click',playRandomFive);
+  $('tabPlay').addEventListener('click',()=>playRandomFive());
   $('tabCreate').addEventListener('click',()=>{showView('createView');setTimeout(initTargetMap,100);});
   $('homeCreate').addEventListener('click',()=>{showView('createView');setTimeout(initTargetMap,100);});
   $('backHome').addEventListener('click',()=>showView('homeView'));
   $('imageMode').addEventListener('change',setImageMode);
   $('addRound').addEventListener('click',addRound);
-  $('clearRounds').addEventListener('click',()=>{if(confirm('Remover todas as rodadas?')){resetBuilderInputs();}});
-  $('exportPack').addEventListener('click',exportPack);
-  $('testPack').addEventListener('click',()=>{try{startGame(makePack());}catch(e){alert(e.message);}});
-  $('homeImport').addEventListener('change',e=>importPackFile(e.target.files[0]));
-  $('playRandom5').addEventListener('click',playRandomFive);
-  $('playRandom5Builder').addEventListener('click',playRandomFive);
+  $('homeImport').addEventListener('change',e=>{importPackFiles(e.target.files);e.target.value='';});
+  $('bankImport').addEventListener('change',e=>{importPackFiles(e.target.files);e.target.value='';});
+  $('cancelEdit').addEventListener('click',cancelEdit);
+  $('playRandom5').addEventListener('click',()=>playRandomFive());
+  $('playRandom5Builder').addEventListener('click',()=>playRandomFive());
   $('exportLocationBank').addEventListener('click',exportLocationBank);
   $('submitGuess').addEventListener('click',submitGuess);
   $('geoGuessButton').addEventListener('click',submitGuess);
@@ -1707,10 +1752,10 @@
   $('nextRound').addEventListener('click',nextRound);
   $('guessLat').addEventListener('input',syncGuessInputs);$('guessLng').addEventListener('input',syncGuessInputs);
   $('targetLat').addEventListener('input',syncTargetMarker);$('targetLng').addEventListener('input',syncTargetMarker);
-  $('playAgain').addEventListener('click',()=>startGame(activePack));$('finishHome').addEventListener('click',()=>showView('homeView'));
+  $('playAgain').addEventListener('click',()=>{ if(activePack && activePack.random) playRandomFive(true); else startGame(activePack,true); });$('finishHome').addEventListener('click',()=>showView('homeView'));
   $('clearScores').addEventListener('click',()=>{if(confirm('Apagar os recordes salvos neste navegador?')){try{localStorage.removeItem('blockguess_scores');}catch(e){console.warn('Armazenamento local indisponível.',e);}renderLeaderboard();}});
   document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.lang)));
-  setImageMode();renderRoundList();renderLeaderboard();loadPublishedChallenges();renderLocationBank();
+  setImageMode();renderLeaderboard();loadPublishedChallenges();renderLocationBank();
   setLanguage(LANG);
 })();
 </script>
