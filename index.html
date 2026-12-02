@@ -49,6 +49,27 @@
   h3 { margin:0 0 14px; font-size:16px; }
   p { color:var(--muted); line-height:1.55; }
   .hero p { max-width:620px; margin:0 0 22px; }
+
+  /* bottom result bar */
+  #playView.geoguessr-mode #roundResult:not(.hidden) {
+    position:fixed; left:18px; bottom:18px; top:auto; right:auto; z-index:10012;
+    width:calc(100vw - min(700px,72vw) - 54px); min-width:360px;
+    display:flex; align-items:center; gap:24px; padding:14px 20px;
+  }
+  #roundResult .rr-score .result-score { font-size:46px; line-height:1; }
+  #roundResult .rr-dist { flex:1; min-width:0; }
+  #roundResult .rr-dist #roundResultDistance { font-size:24px; }
+  #playView.geoguessr-mode #roundResult #nextRound { width:auto !important; margin:0 !important; padding:14px 26px; white-space:nowrap; }
+  @media (max-width:900px) {
+    #playView.geoguessr-mode #roundResult:not(.hidden) { left:10px; right:10px; top:70px; bottom:auto; width:auto; min-width:0; gap:14px; padding:10px 14px; }
+    #roundResult .rr-score .result-score { font-size:34px; }
+  }
+  /* name modal */
+  .modal { position:fixed; inset:0; z-index:20000; background:#000b; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .modal.hidden { display:none; }
+  .modal-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; width:min(380px,100%); box-shadow:0 20px 60px #000c; }
+  .modal-card input { width:100%; margin:12px 0 16px; }
+  .player-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #263731; }
   .lang-switch { display:inline-flex; border:1px solid var(--line); border-radius:99px; overflow:hidden; }
   .lang-switch button { border:0; background:transparent; color:var(--muted); padding:6px 12px; font-size:12px; font-weight:800; letter-spacing:.06em; }
   .lang-switch button.active { background:var(--green); color:#092116; }
@@ -192,9 +213,9 @@
   .simple-map-world img { display:block; width:100%; height:100%; pointer-events:none; -webkit-user-drag:none; user-select:none; }
   .simple-map-world svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
   .simple-map-world svg text.offline-country,
-  .simple-map-world svg text.offline-city { font-family:Inter,ui-sans-serif,system-ui,sans-serif; font-weight:750; paint-order:stroke; stroke:#f5f5ef; stroke-width:4px; stroke-linejoin:round; }
-  .simple-map-world svg text.offline-country { font-size:31px; letter-spacing:2px; fill:#8d9897; stroke-width:5px; }
-  .simple-map-world svg text.offline-city { font-size:30px; fill:#35464d; stroke-width:5px; }
+  .simple-map-world svg text.offline-city { font-family:Inter,ui-sans-serif,system-ui,sans-serif; font-weight:750; paint-order:stroke; stroke:#f5f5ef; stroke-linejoin:round; }
+  .simple-map-world svg text.offline-country { letter-spacing:.06em; fill:#8d9897; }
+  .simple-map-world svg text.offline-city { fill:#35464d; }
   .simple-map-controls { position:absolute; z-index:5; top:9px; right:9px; display:flex; flex-direction:column; gap:5px; }
   .simple-map-controls button { width:32px; height:32px; border:1px solid #456153; border-radius:7px; background:#10221b; color:#effff4; font-size:19px; line-height:1; box-shadow:0 2px 8px #0008; }
   .simple-map-controls button:hover { background:#1c3a2b; }
@@ -268,6 +289,7 @@
       <div class="panel hero">
         <div class="actions">
           <button class="btn primary" id="homeCreate">＋ Adicionar localização</button>
+          <button class="btn" id="homeRoom">Sala multiplayer</button>
           <label class="btn ghost" for="homeImport">Importar para o banco</label>
           <input class="hidden" id="homeImport" type="file" accept=".json,application/json" multiple />
         </div>
@@ -323,6 +345,28 @@
       </div>
     </section>
 
+    <section id="roomView" class="hidden">
+      <div class="panel">
+        <div class="section-head"><div><div class="eyebrow">Multiplayer</div><h2 style="font-size:25px;margin:5px 0">Sala multiplayer</h2></div><button class="btn small ghost" id="roomBack">Voltar</button></div>
+        <div class="small muted" id="roomStatus">Conectando…</div>
+        <div class="actions" style="margin-top:14px"><button class="btn primary" id="roomJoin" disabled>Entrar na sala</button><span class="small muted" id="roomMe"></span></div>
+        <div class="divider"></div>
+        <h3 style="margin:0 0 8px">Jogadores</h3>
+        <div id="roomPlayers"><div class="empty">Ninguém na sala ainda.</div></div>
+        <div class="divider"></div>
+        <div class="actions"><button class="btn small ghost" id="hostToggle">Anfitrião</button>
+          <span id="hostPwdWrap" class="actions hidden"><input id="hostPwd" type="password" placeholder="Senha" /><button class="btn small" id="hostUnlock">Desbloquear</button></span></div>
+        <div id="hostPanel" class="hidden" style="margin-top:14px">
+          <div class="small muted" id="onlineBankCount"></div>
+          <div class="actions" style="margin-top:10px"><button class="btn" id="hostCreate">Criar / reiniciar sala</button></div>
+          <div class="actions" style="margin-top:10px"><div class="field" style="max-width:160px"><label for="hostRounds">Número de rodadas</label><input id="hostRounds" type="number" min="1" max="20" value="5" /></div><button class="btn primary" id="hostStart">Iniciar jogo</button></div>
+          <div class="divider"></div>
+          <div class="actions"><label class="btn small ghost" for="hostPackFile">Enviar pacote (.json) para o banco online</label><input class="hidden" id="hostPackFile" type="file" accept=".json,application/json" /><button class="btn small ghost" id="hostUploadLocal">Enviar banco local para o online</button></div>
+          <div class="small muted" id="hostUploadStatus" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="playView" class="hidden">
       <div class="panel">
         <div class="play-head">
@@ -358,11 +402,10 @@
             </div>
             <button class="btn primary" id="submitGuess" style="width:100%;margin-top:14px">Confirmar palpite</button>
             <div class="small muted" style="margin-top:10px">Depois de confirmar, não será possível alterar o palpite desta rodada.</div>
-            <div class="result hidden" id="roundResult" style="margin-top:14px">
-              <div class="eyebrow">Pontuação</div>
-              <div class="result-score" id="roundResultScore">0</div>
-              <div style="margin-top:4px;font-weight:800" id="roundResultDistance"></div>
-              <button class="btn primary" id="nextRound" style="width:100%;margin-top:13px">Próxima rodada</button>
+            <div class="result hidden" id="roundResult">
+              <div class="rr-score"><div class="eyebrow">Pontuação</div><div class="result-score" id="roundResultScore">0</div></div>
+              <div class="rr-dist"><div class="eyebrow">Distância</div><div id="roundResultDistance" style="font-weight:800"></div><div class="small muted" id="mpProgress"></div></div>
+              <button class="btn primary" id="nextRound">Próxima rodada</button>
             </div>
           </div>
         </div>
@@ -382,6 +425,7 @@
   </main>
   <div class="footer-note">BLOCKGUESS · Minecraft WorldGuessr</div>
 </div>
+<div class="modal hidden" id="nameModal"><div class="modal-card"><h3 style="margin:0">Seu nome</h3><input id="nameInput" maxlength="24" placeholder="Digite seu nome" autocomplete="off" /><div class="actions" style="justify-content:flex-end"><button class="btn ghost" id="nameCancel">Cancelar</button><button class="btn primary" id="nameOk">OK</button></div></div></div>
 <div class="compass-widget hidden" id="compassWidget" aria-label="Bússola da câmera">
   <div class="compass-rose">
     <div class="compass-dial" id="compassDial"><span class="north">N</span><span class="east">E</span><span class="south">S</span><span class="west">W</span></div>
@@ -407,6 +451,16 @@
     'Editando:':'Editing:','Se não selecionar novas imagens, as atuais serão mantidas.':'If you don’t select new images, the current ones are kept.',
     'Localização atualizada.':'Location updated.','Outra localização igual já existe no banco.':'Another identical location is already in the bank.',
     'Localização não encontrada no banco.':'Location not found in the bank.','Não foi possível salvar as alterações.':'Couldn’t save the changes.',
+    'Não foi possível conectar ao Supabase.':'Couldn’t connect to Supabase.','Sala multiplayer':'Multiplayer room','Entrar na sala':'Join room','Jogadores':'Players','Ninguém na sala ainda.':'Nobody in the room yet.','Conectando…':'Connecting…',
+    'Anfitrião':'Host','Senha':'Password','Desbloquear':'Unlock','Senha incorreta.':'Wrong password.','Criar / reiniciar sala':'Create / reset room',
+    'Número de rodadas':'Number of rounds','Iniciar jogo':'Start game','Enviar pacote (.json) para o banco online':'Upload pack (.json) to the online bank',
+    'Enviar banco local para o online':'Upload local bank to online','Seu nome':'Your name','Digite seu nome':'Type your name','Cancelar':'Cancel',
+    'Distância':'Distance','Classificação final':'Final standings','Voltar à sala':'Back to room','Aguardando o anfitrião…':'Waiting for the host…',
+    'Multiplayer só funciona na página publicada.':'Multiplayer only works on the published page.',
+    'Faça login no claude.ai e peça acesso de colaborador ao dono da página.':'Sign in to claude.ai and ask the page owner for contributor access.',
+    'Nenhuma sala criada ainda.':'No room created yet.','Jogo em andamento.':'Game in progress.','Jogo terminado.':'Game finished.',
+    'Sala pronta. Aguardando o anfitrião iniciar.':'Room ready. Waiting for the host to start.','Faltam localizações no banco online.':'Not enough locations in the online bank.',
+    'Apenas o dono da página pode enviar imagens.':'Only the page owner can upload images.',
     'Adivinhe onde no planeta esta paisagem foi encontrada.':'Guess where on Earth this landscape was found.',
     'DESAFIOS DE LOCALIZAÇÃO · MINECRAFT':'LOCATION CHALLENGES · MINECRAFT',
     'Jogar':'Play','Criar desafio':'Create challenge','＋ Criar um desafio':'＋ Create a challenge',
@@ -499,6 +553,11 @@
     'Cidade do México':'Mexico City','Brasília':'Brasilia','Londres':'London','Berlim':'Berlin','Roma':'Rome','Madri':'Madrid','Lisboa':'Lisbon','Estocolmo':'Stockholm','Moscou':'Moscow','Cairo':'Cairo','Nairóbi':'Nairobi','Joanesburgo':'Johannesburg','Riad':'Riyadh','Nova Délhi':'New Delhi','Singapura':'Singapore','Pequim':'Beijing','Xangai':'Shanghai','Tóquio':'Tokyo','Seul':'Seoul','Jacarta':'Jakarta'
   }));
   const RULES = [
+    [/(\d+)\/(\d+) já chutaram/g,'$1/$2 guessed'],
+    [/Você está na sala como /g,'You are in as '],
+    [/Banco online: (\d+) localizações/g,'Online bank: $1 locations'],
+    [/Enviando (\d+)\/(\d+)…/g,'Uploading $1/$2…'],
+    [/Banco online atualizado: (\d+) novas, (\d+) já existiam\./g,'Online bank updated: $1 new, $2 already there.'],
     [/Você precisa salvar pelo menos 5 localizações\. Atualmente há (\d+)\./g,'You need to save at least 5 locations. There are currently $1.'],
     [/Localização salva no banco \((\d+) no total\)\./g,'Location saved to the bank ($1 total).'],
     [/Latitude\/longitude inválidas na rodada (\d+)\./g,'Invalid latitude/longitude in round $1.'],
@@ -598,7 +657,7 @@
   }
   function wrapYaw(value) { return wrapRange(value, -Math.PI, Math.PI); }
   function normalizeLongitude(value) { return wrapRange(Number(value), -180, 180); }
-  const views = ['homeView','createView','playView','finishView'];
+  const views = ['homeView','createView','playView','finishView','roomView'];
   const tabs = {home: $('tabPlay'), create: $('tabCreate')};
   let loadedPack = null;
   let activePack = null;
@@ -699,12 +758,21 @@
   }
   function fmt(n) { return Number(n).toLocaleString(locale(), {maximumFractionDigits:2}); }
   function validFinite(v) { return Number.isFinite(Number(v)); }
+  async function toWebPBlob(src, quality) {
+    const img = await loadImage(src);
+    const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+    c.getContext('2d').drawImage(img, 0, 0);
+    return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('webp')), 'image/webp', quality || 0.9));
+  }
+  function toWebPDataURL(src) {
+    return toWebPBlob(src).then(b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }));
+  }
   function readDataURL(file) {
     return new Promise((resolve, reject) => {
       if (!file) return reject(new Error('Selecione uma imagem.'));
       if (!file.type.startsWith('image/')) return reject(new Error('O arquivo precisa ser uma imagem.'));
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
+      reader.onload = () => (file.type==='image/webp' ? Promise.resolve(reader.result) : toWebPDataURL(reader.result)).then(resolve, () => resolve(reader.result));
       reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
       reader.readAsDataURL(file);
     });
@@ -712,6 +780,7 @@
   function loadImage(src) {
     return new Promise((resolve, reject) => {
       const img = new Image();
+      if (/^https?:/i.test(src)) img.crossOrigin = 'anonymous';
       img.onload = () => resolve(img);
       img.onerror = () => reject(new Error('Uma das imagens do panorama não pôde ser aberta.'));
       img.src = src;
@@ -771,6 +840,10 @@
     return {id, name:String(round.name||'Local sem nome'), targetLat:Number(round.targetLat), targetLng:normalizeLongitude(round.targetLng), panorama:round.panorama, fingerprint:locationFingerprint(round), createdAt:Date.now()};
   }
   async function saveLocationRecords(rounds) {
+    for(const r of rounds) {
+      const imgs=(r.panorama&&r.panorama.images)||[];
+      for(let i=0;i<imgs.length;i++) { if(/^data:image\/(png|jpe?g)/i.test(imgs[i])) { try { imgs[i]=await toWebPDataURL(imgs[i]); } catch(_) {} } }
+    }
     const existing=await getLocationRecords();
     const fingerprints=new Set(existing.map(item=>item.fingerprint).filter(Boolean));
     const toSave=[];
@@ -1052,10 +1125,22 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
     $('leaderboard').innerHTML=all.slice(0,8).map((r,i)=>`<div class="leader-row"><div class="rank">#${i+1}</div><div><strong>${escapeHTML(r.name)}</strong><div class="small muted">${escapeHTML(r.pack)} · ${r.date}</div></div><strong>${fmt(r.score)} pts</strong></div>`).join('');
   }
 
-  function startGame(pack, keepName) {
-    try { activePack=validatePack(pack); } catch(e) { alert(e.message); return; }
+  function saveName(n) { try { localStorage.setItem('blockguess_name', n); } catch (_) {} }
+  function askName(def) {
+    return new Promise(res => {
+      const m=$('nameModal'), inp=$('nameInput');
+      inp.value=def||''; m.classList.remove('hidden'); inp.focus(); inp.select();
+      const done=v=>{ m.classList.add('hidden'); $('nameOk').onclick=null; $('nameCancel').onclick=null; inp.onkeydown=null; res(v); };
+      $('nameOk').onclick=()=>{ const v=inp.value.trim().slice(0,24); if(v) done(v); else inp.focus(); };
+      $('nameCancel').onclick=()=>done(null);
+      inp.onkeydown=e=>{ if(e.key==='Enter') $('nameOk').click(); else if(e.key==='Escape') done(null); };
+    });
+  }
+  async function startGame(pack, keepName) {
+    let valid; try { valid=validatePack(pack); } catch(e) { alert(e.message); return; }
+    if(!keepName) { const n=await askName((()=>{ try { return localStorage.getItem('blockguess_name'); } catch(_) { return ''; } })()||(playerName==='Player'?'':playerName)); if(!n) return; playerName=n; saveName(n); }
+    activePack=valid;
     currentRoundIndex=0; results=[]; currentGuess=null; isRevealed=false;
-    if(!keepName || !playerName) playerName=prompt('Qual é o seu nome?', playerName||tr('Jogador'))?.trim() || tr('Jogador');
     $('playTitle').textContent=activePack.title;
     showView('playView');
     renderCurrentRound();
@@ -1356,7 +1441,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
       parts += visibleLabels.map(item=>{
         const p=project(item.lat,item.lng);
         const fontSize=(item.kind==='country'?31:30)/zoom;
-        return `<text class="offline-${item.kind}" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${fontSize.toFixed(2)}" text-anchor="middle">${escapeHTML(item.name)}</text>`;
+        return `<text class="offline-${item.kind}" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${fontSize.toFixed(2)}" stroke-width="${(fontSize*0.16).toFixed(2)}" text-anchor="middle">${escapeHTML(item.name)}</text>`;
       }).join('');
       overlay.innerHTML = parts;
     }
@@ -1621,7 +1706,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
   function submitGuess() {
     const latRaw=$('guessLat').value.trim(),lngRaw=$('guessLng').value.trim();
     const lat=Number(latRaw);let lng=Number(lngRaw);
-    if(!latRaw||!lngRaw||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90){alert('Clique no mapa para soltar seu pin ou informe uma latitude e longitude válidas.');return;}
+    if(!latRaw||!lngRaw||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90){return;}
     lng=normalizeLongitude(lng);
     $('guessLng').value=lng.toFixed(5);
     currentGuess={lat,lng};
@@ -1637,6 +1722,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
     window.setTimeout(fitRevealView,60); window.setTimeout(fitRevealView,360);
     $('nextRound').textContent=currentRoundIndex===activePack.rounds.length-1?'Ver resultado final':'Próxima rodada';
     $('totalScore').textContent=fmt(results.reduce((s,a)=>s+a.score,0));drawWorldMap();
+    if(activePack.mp) { mpSubmit(lat,lng,d,score); renderMpBar(); }
   }
   function initTargetMap() {
     const googleKey=getSavedGoogleMapsKey();
@@ -1705,9 +1791,11 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
     }
   }
   function nextRound() {
+    if(activePack&&activePack.mp){ if(mp.host) mpAdvance(); return; }
     if(currentRoundIndex<activePack.rounds.length-1){currentRoundIndex++;renderCurrentRound();}else finishGame();
   }
   function finishGame() {
+    $('playAgain').classList.remove('hidden'); $('finishHome').textContent='Tela inicial';
     const total=results.reduce((s,r)=>s+r.score,0);
     $('finishTitle').textContent=`${playerName}, desafio concluído!`;
     $('finishSubtitle').textContent=`Você concluiu ${activePack.rounds.length} rodadas.`;
@@ -1725,6 +1813,203 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
     $('targetPickerStatus').textContent='';
   }
 
+
+  // ---------- Multiplayer ----------
+  const HOST_PASSWORD = 'blockguess'; // <- troque a senha do anfitrião aqui
+  const mp = {db:null, uid:null, name:'', joined:false, host:false, state:null, players:[], guesses:[], locCount:0, unsubRoom:[], roomId:null, lastKey:'', ready:false};
+  const mpSet = (path, data) => mp.db.doc(path).set(data);
+  function mpStatus(t) { $('roomStatus').textContent=t; }
+  const SUPABASE_URL = 'https://smgdphwwqzngydhhsyno.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_sDCkoKgQ2AqAWLnqlabDFw_MZk1_y9b';
+  const sbHeaders = (extra) => Object.assign({apikey:SUPABASE_KEY}, extra || {});
+  const assetUrl = (id) => `${SUPABASE_URL}/storage/v1/object/public/panoramas/${id}`;
+  const sbSnap = (path, data) => ({id:path.split('/').pop(), exists:data!==undefined, data:()=>data, metadata:{}});
+  async function sbReq(url, opts) {
+    const r = await fetch(url, opts);
+    if (!r.ok) throw new Error('Supabase ' + r.status + ': ' + (await r.text()).slice(0, 140));
+    return r;
+  }
+  function sbPoll(fetcher, next, err, ms) {
+    let last = '', stop = false;
+    const tick = async () => {
+      if (stop) return;
+      if (!document.hidden || !last) {
+        try { const v = await fetcher(), j = JSON.stringify(v === undefined ? null : v); if (j !== last) { last = j; next(v); } }
+        catch (e) { if (err) err(e); }
+      }
+      if (!stop) setTimeout(tick, ms);
+    };
+    tick();
+    return () => { stop = true; };
+  }
+  const sbDb = {
+    doc(path) {
+      const col = path.split('/')[0];
+      const get = async () => { const j = await (await sbReq(`${SUPABASE_URL}/rest/v1/mp_docs?path=eq.${encodeURIComponent(path)}&select=data`, {headers:sbHeaders()})).json(); return j.length ? j[0].data : undefined; };
+      return {
+        id:path.split('/').pop(), path,
+        get: async () => sbSnap(path, await get()),
+        set: async (d) => { await sbReq(`${SUPABASE_URL}/rest/v1/mp_docs?on_conflict=path`, {method:'POST', headers:sbHeaders({'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}), body:JSON.stringify({path, collection:col, data:d})}); },
+        onSnapshot: (next, err) => sbPoll(get, v => next(sbSnap(path, v)), err, 1200)
+      };
+    },
+    collection(c) {
+      const mk = (filters) => {
+        const run = async () => {
+          let url = `${SUPABASE_URL}/rest/v1/mp_docs?collection=eq.${encodeURIComponent(c)}&select=path,data`;
+          filters.forEach(([f, v]) => { url += `&data->>${f}=eq.${encodeURIComponent(v)}`; });
+          return (await sbReq(url, {headers:sbHeaders()})).json();
+        };
+        const toQ = (j) => { const docs = j.map(x => sbSnap(x.path, x.data)); return {docs, size:docs.length, empty:!docs.length}; };
+        return { where:(f, o, v) => mk([...filters, [f, v]]), get: async () => toQ(await run()), onSnapshot:(next, err, ms) => sbPoll(run, j => next(toQ(j)), err, ms || 1200) };
+      };
+      return mk([]);
+    }
+  };
+  const sbAssets = {
+    upload: async (blob) => {
+      const name = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.webp`;
+      await sbReq(`${SUPABASE_URL}/storage/v1/object/panoramas/${name}`, {method:'POST', headers:sbHeaders({'Content-Type':blob.type || 'image/webp'}), body:blob});
+      return {id:name, url:assetUrl(name)};
+    }
+  };
+  async function mpInit() {
+    try {
+      let uid = null;
+      try { uid = localStorage.getItem('blockguess_uid'); if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('blockguess_uid', uid); } } catch (_) {}
+      mp.uid = uid || ('u' + Math.random().toString(36).slice(2, 12));
+      mp.db = sbDb; mp.ready = true; $('roomJoin').disabled = false;
+      try { mp.name = localStorage.getItem('blockguess_name') || ''; } catch (_) {}
+      sbDb.doc('mp/state').onSnapshot(snap => { mp.state = snap.exists ? snap.data() : null; mpOnState(); }, e => mpStatus(e.message));
+      sbDb.collection('mp_locations').onSnapshot(q => { mp.locCount = q.size; renderRoom(); }, null, 6000);
+      renderRoom();
+    } catch (e) { mpStatus('Não foi possível conectar ao Supabase.'); }
+  }
+  function mpOnState() {
+    const s=mp.state, rid=s?s.roomId:null;
+    if(rid!==mp.roomId) {
+      mp.unsubRoom.forEach(f=>f()); mp.unsubRoom=[]; mp.roomId=rid; mp.players=[]; mp.guesses=[]; mp.lastKey='';
+      if(rid) {
+        mp.unsubRoom.push(mp.db.collection('mp_players').where('roomId','==',rid).onSnapshot(q=>{ mp.players=q.docs.map(d=>({id:d.id,...d.data()})); renderRoom(); if(!$('finishView').classList.contains('hidden')&&activePack&&activePack.mp) showMpFinish(); }));
+        mp.unsubRoom.push(mp.db.collection('mp_guesses').where('roomId','==',rid).onSnapshot(q=>{ mp.guesses=q.docs.map(d=>d.data()); renderMpBar(); }));
+        if(mp.joined) mpSet('mp_players/'+mp.uid,{name:mp.name,roomId:rid,joinedAt:Date.now()});
+      }
+    }
+    renderRoom(); mpSync();
+  }
+  function renderRoom() {
+    const s=mp.state;
+    if(mp.ready) mpStatus(!s?'Nenhuma sala criada ainda.':s.status==='playing'?'Jogo em andamento.':s.status==='finished'?'Jogo terminado.':'Sala pronta. Aguardando o anfitrião iniciar.');
+    $('roomMe').textContent=mp.joined?'Você está na sala como '+mp.name:'';
+    $('roomJoin').classList.toggle('hidden',mp.joined);
+    const list=$('roomPlayers');
+    list.innerHTML=mp.players.length?mp.players.map(p=>`<div class="player-row"><span>${escapeHTML(p.name)}${p.id===mp.uid?' ⭐':''}</span></div>`).join(''):'<div class="empty">Ninguém na sala ainda.</div>';
+    $('onlineBankCount').textContent='Banco online: '+mp.locCount+' localizações';
+  }
+  async function mpJoin() {
+    if(!mp.ready) return;
+    const n=await askName(mp.name||(playerName==='Player'?'':playerName)); if(!n) return;
+    mp.name=n; playerName=n; saveName(n);
+    try { await mpSet('mp_players/'+mp.uid,{name:n,roomId:mp.roomId||0,joinedAt:Date.now()}); mp.joined=true; } catch(e) { mpStatus(e.message); return; }
+    renderRoom(); mpSync();
+  }
+  function mpSync() {
+    const s=mp.state;
+    if(!s||!mp.joined) return;
+    if(s.status==='playing') {
+      const key=s.gameId+'_'+s.roundIndex; if(key===mp.lastKey) return; mp.lastKey=key;
+      if(!activePack||!activePack.mp||activePack.gameId!==s.gameId) {
+        activePack={mp:true,test:true,gameId:s.gameId,title:'Multiplayer',maxDistance:20015,
+          rounds:s.locs.map(l=>({name:l.name,targetLat:l.lat,targetLng:l.lng,panorama:{type:l.type,images:l.assets.map(assetUrl)}}))};
+        results=[];
+      }
+      currentRoundIndex=s.roundIndex; showView('playView'); renderCurrentRound(); renderMpBar();
+    } else if(s.status==='finished') {
+      if(mp.lastKey!=='fin_'+s.gameId) { mp.lastKey='fin_'+s.gameId; showMpFinish(); }
+    } else { mp.lastKey=''; if(!$('playView').classList.contains('hidden')) showView('roomView'); }
+  }
+  function mpSubmit(lat,lng,distance,score) {
+    const s=mp.state; if(!s) return;
+    mpSet(`mp_guesses/${s.gameId}_${s.roundIndex}_${mp.uid}`,{roomId:s.roomId,gameId:s.gameId,round:s.roundIndex,uid:mp.uid,name:mp.name,lat,lng,distance,score}).catch(e=>console.warn(e));
+  }
+  function mpTotals() {
+    const s=mp.state, t=new Map();
+    mp.guesses.filter(g=>s&&g.gameId===s.gameId).forEach(g=>t.set(g.uid,(t.get(g.uid)||0)+g.score));
+    return t;
+  }
+  function renderMpBar() {
+    if(!activePack||!activePack.mp||!mp.state) { $('mpProgress').textContent=''; return; }
+    const s=mp.state, nb=$('nextRound'), last=s.roundIndex>=s.locs.length-1;
+    const done=mp.guesses.filter(g=>g.gameId===s.gameId&&g.round===s.roundIndex).length;
+    $('mpProgress').textContent=`${done}/${mp.players.length} já chutaram`;
+    if(mp.host) { nb.disabled=false; nb.textContent=last?'Ver resultado final':'Próxima rodada'; }
+    else { nb.disabled=true; nb.textContent='Aguardando o anfitrião…'; }
+    $('totalScore').textContent=fmt(mpTotals().get(mp.uid)||0);
+  }
+  function showMpFinish() {
+    const t=mpTotals();
+    const rows=mp.players.map(p=>({uid:p.id,name:p.name,total:t.get(p.id)||0})).sort((a,b)=>b.total-a.total);
+    $('finishTitle').textContent='Classificação final'; $('finishSubtitle').textContent='';
+    $('finalScore').textContent=`${fmt(t.get(mp.uid)||0)} pts`;
+    $('finalBreakdown').innerHTML=rows.map((r,i)=>`<div class="leader-row"><div class="rank">#${i+1}</div><div><strong>${escapeHTML(r.name)}${r.uid===mp.uid?' ⭐':''}</strong></div><div><strong>${fmt(r.total)}</strong></div></div>`).join('');
+    $('playAgain').classList.add('hidden'); $('finishHome').textContent='Voltar à sala';
+    showView('finishView');
+  }
+  async function mpAdvance() {
+    const s=mp.state; if(!s) return;
+    await mpSet('mp/state',{...s,...(s.roundIndex>=s.locs.length-1?{status:'finished'}:{roundIndex:s.roundIndex+1})});
+  }
+  async function hostCreate() {
+    await mpSet('mp/state',{roomId:Date.now(),status:'lobby',roundIndex:0,locs:[],gameId:0});
+  }
+  async function hostStart() {
+    if(!mp.state) await hostCreate();
+    const snap=await mp.db.collection('mp_locations').get();
+    const all=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(!all.length) { $('hostUploadStatus').textContent='Faltam localizações no banco online.'; return; }
+    for(let i=all.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [all[i],all[j]]=[all[j],all[i]]; }
+    const n=Math.max(1,Math.min(20,Number($('hostRounds').value)||5));
+    const locs=all.slice(0,n).map(l=>({id:l.id,name:l.name,lat:l.lat,lng:l.lng,type:l.type,assets:l.assets}));
+    await mpSet('mp/state',{roomId:mp.state?mp.state.roomId:Date.now(),status:'playing',roundIndex:0,locs,gameId:Date.now()});
+  }
+  async function uploadRounds(rounds) {
+    const st=$('hostUploadStatus');
+    const assets=sbAssets;
+    let added=0, skipped=0;
+    for(let i=0;i<rounds.length;i++) {
+      const r=rounds[i]; st.textContent=`Enviando ${i+1}/${rounds.length}…`;
+      const id='l'+locationFingerprint(r);
+      if((await mp.db.doc('mp_locations/'+id).get()).exists) { skipped++; continue; }
+      const ids=[];
+      for(const src of r.panorama.images) { const up=await assets.upload(await toWebPBlob(src)); ids.push(up.id); }
+      await mpSet('mp_locations/'+id,{name:String(r.name||'Local sem nome'),lat:Number(r.targetLat),lng:normalizeLongitude(r.targetLng),type:r.panorama.type,assets:ids,createdAt:Date.now()});
+      added++;
+    }
+    st.textContent=`Banco online atualizado: ${added} novas, ${skipped} já existiam.`;
+  }
+  function mpWire() {
+    $('homeRoom').addEventListener('click',()=>showView('roomView'));
+    $('roomBack').addEventListener('click',()=>showView('homeView'));
+    $('roomJoin').addEventListener('click',mpJoin);
+    $('hostToggle').addEventListener('click',()=>$('hostPwdWrap').classList.toggle('hidden'));
+    $('hostUnlock').addEventListener('click',()=>{
+      if($('hostPwd').value===HOST_PASSWORD) { mp.host=true; $('hostPanel').classList.remove('hidden'); $('hostPwdWrap').classList.add('hidden'); $('hostPwd').value=''; renderMpBar(); }
+      else $('hostUploadStatus').textContent='Senha incorreta.';
+    });
+    $('hostPwd').addEventListener('keydown',e=>{ if(e.key==='Enter') $('hostUnlock').click(); });
+    $('hostCreate').addEventListener('click',()=>hostCreate().catch(e=>mpStatus(e.message)));
+    $('hostStart').addEventListener('click',()=>hostStart().catch(e=>mpStatus(e.message)));
+    $('hostPackFile').addEventListener('change',async e=>{
+      const f=e.target.files[0]; e.target.value=''; if(!f) return;
+      try { await uploadRounds(validatePack(JSON.parse(await f.text())).rounds); } catch(err) { $('hostUploadStatus').textContent=err.message; }
+    });
+    $('hostUploadLocal').addEventListener('click',async()=>{
+      try { const recs=await getLocationRecords(); await uploadRounds(recs.map(r=>({name:r.name,targetLat:r.targetLat,targetLng:r.targetLng,panorama:r.panorama}))); } catch(err) { $('hostUploadStatus').textContent=err.message; }
+    });
+    mpInit();
+  }
+
+  mpWire();
   $('tabPlay').addEventListener('click',()=>playRandomFive());
   $('tabCreate').addEventListener('click',()=>{showView('createView');setTimeout(initTargetMap,100);});
   $('homeCreate').addEventListener('click',()=>{showView('createView');setTimeout(initTargetMap,100);});
@@ -1752,7 +2037,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
   $('nextRound').addEventListener('click',nextRound);
   $('guessLat').addEventListener('input',syncGuessInputs);$('guessLng').addEventListener('input',syncGuessInputs);
   $('targetLat').addEventListener('input',syncTargetMarker);$('targetLng').addEventListener('input',syncTargetMarker);
-  $('playAgain').addEventListener('click',()=>{ if(activePack && activePack.random) playRandomFive(true); else startGame(activePack,true); });$('finishHome').addEventListener('click',()=>showView('homeView'));
+  $('playAgain').addEventListener('click',()=>{ if(activePack && activePack.random) playRandomFive(true); else startGame(activePack,true); });$('finishHome').addEventListener('click',()=>showView(activePack&&activePack.mp?'roomView':'homeView'));
   $('clearScores').addEventListener('click',()=>{if(confirm('Apagar os recordes salvos neste navegador?')){try{localStorage.removeItem('blockguess_scores');}catch(e){console.warn('Armazenamento local indisponível.',e);}renderLeaderboard();}});
   document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.lang)));
   setImageMode();renderLeaderboard();loadPublishedChallenges();renderLocationBank();
