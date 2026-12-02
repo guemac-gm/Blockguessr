@@ -273,12 +273,12 @@
       <div class="logo">◇</div>
       <div><h1>BLOCKGUESS</h1><div class="tagline">Adivinhe onde no planeta esta paisagem foi encontrada.</div></div>
     </div>
-    <div class="top-note">DESAFIOS DE LOCALIZAÇÃO · MINECRAFT</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end"><div class="top-note">DESAFIOS DE LOCALIZAÇÃO · MINECRAFT</div><button class="btn small ghost" id="adminBtn" type="button">Entrar como admin</button></div>
   </header>
 
-  <nav class="tabs" aria-label="Navegação principal">
+  <nav class="tabs hidden" id="mainTabs" aria-label="Navegação principal">
     <button class="tab active" id="tabPlay" type="button">Jogar</button>
-    <button class="tab" id="tabCreate" type="button">Adicionar localização</button>
+    <button class="tab" id="tabCreate" type="button">Admin</button>
   </nav>
 
   <main>
@@ -287,26 +287,11 @@
         <div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en" class="active">EN</button><button type="button" data-lang="pt">PT</button></div>
       </div>
       <div class="panel hero">
-        <div class="actions">
-          <button class="btn primary" id="homeCreate">＋ Adicionar localização</button>
-          <button class="btn" id="homeRoom">Sala multiplayer</button>
-          <label class="btn ghost" for="homeImport">Importar para o banco</label>
-          <input class="hidden" id="homeImport" type="file" accept=".json,application/json" multiple />
+        <div class="actions" style="gap:14px">
+          <button class="btn primary" id="playRandom5" type="button" disabled style="padding:18px 28px;font-size:18px">Jogar single player</button>
+          <button class="btn" id="homeRoom" type="button" style="padding:18px 28px;font-size:18px">Multiplayer</button>
         </div>
-      </div>
-      <div class="panel" id="homeLocationBankPanel" style="margin-top:16px">
-        <div class="section-head">
-          <div><h3 style="margin:0 0 4px">Banco de localizações</h3><div class="small muted" id="homeLocationCount">Carregando banco…</div></div>
-          <button class="btn primary" id="playRandom5" type="button" disabled>Jogar 5 aleatórias</button>
-        </div>
-        <div class="small muted">Cada panorama que você salvar entra aqui. O jogo sorteia cinco locais diferentes e soma a pontuação no final.</div>
-      </div>
-      <div class="panel" id="publishedChallengesPanel" style="margin-top:16px">
-        <div class="section-head"><div><h3 style="margin:0">Desafios publicados</h3><div class="small muted">Desafios disponíveis para todo mundo que acessar este site.</div></div></div>
-        <div id="publishedChallengesList"><div class="empty">Carregando desafios publicados…</div></div>
-      </div>
-      <div class="panel hidden" id="recentPackPanel">
-        <div class="section-head"><div><h3 style="margin:0">Importado para o banco</h3><div class="small muted" id="recentPackMeta" style="white-space:pre-line"></div></div></div>
+        <div class="small muted" id="homeLocationCount" style="margin-top:14px">Carregando banco…</div>
       </div>
       <div class="panel" id="leaderboardPanel">
         <div class="section-head"><div><h3 style="margin:0">Recordes neste navegador</h3><div class="small muted">Resultados locais deste dispositivo.</div></div><button class="btn small ghost" id="clearScores">Limpar</button></div>
@@ -316,7 +301,7 @@
 
     <section id="createView" class="hidden">
       <div class="panel">
-        <div class="section-head"><div><div class="eyebrow">Banco de localizações</div><h2 style="font-size:25px;margin:5px 0">Adicionar localização</h2></div><button class="btn small ghost" id="backHome">Voltar</button></div>
+        <div class="section-head"><div><div class="eyebrow">Admin</div><h2 style="font-size:25px;margin:5px 0">Adicionar localização</h2></div><button class="btn small ghost" id="backHome">Voltar</button></div>
         <div class="info hidden" id="editBanner" style="margin-bottom:12px"><span>Editando:</span> <b id="editName"></b><div class="small">Se não selecionar novas imagens, as atuais serão mantidas.</div></div>
         <div class="section-head"><div><h3 style="margin:0">Adicionar localização</h3></div></div>
         <div class="grid">
@@ -339,9 +324,9 @@
         <div id="singleFields" class="field hidden" style="margin-top:12px"><label for="singleFile">Screenshot / imagem</label><input id="singleFile" type="file" accept="image/*" /><div class="small muted">A imagem aparece sem navegação 360°.</div></div>
         <div class="actions" style="margin-top:16px"><button class="btn primary" id="addRound">＋ Salvar localização no banco</button><button class="btn ghost hidden" id="cancelEdit" type="button">Cancelar edição</button><span class="small muted" id="uploadFeedback"></span></div>
         <div class="divider"></div>
-        <div class="section-head"><div><h3 style="margin:0">Banco salvo neste navegador</h3><div class="small muted" id="bankCount">Carregando…</div></div><div class="actions"><label class="btn small ghost" for="bankImport">Importar para o banco</label><input class="hidden" id="bankImport" type="file" accept=".json,application/json" multiple /><button class="btn small" id="exportLocationBank" type="button">Exportar banco</button><button class="btn small primary" id="playRandom5Builder" type="button" disabled>Jogar 5 aleatórias</button></div></div>
+        <div class="section-head"><div><h3 style="margin:0">Banco online</h3><div class="small muted" id="bankCount">Carregando…</div></div><div class="actions"><label class="btn small ghost" for="hostPackFile">Enviar pacote (.json) para o banco online</label><input class="hidden" id="hostPackFile" type="file" accept=".json,application/json" /><button class="btn small ghost" id="hostUploadLocal" type="button">Enviar banco local para o online</button></div></div>
+        <div class="small muted" id="hostUploadStatus" style="margin:8px 0"></div>
         <div id="locationBankList"><div class="empty">Suas localizações salvas aparecerão aqui.</div></div>
-        <div class="small muted" style="margin-top:9px">O banco fica salvo neste navegador e neste dispositivo. Para usar em outro computador, exporte um pacote e importe nele.</div>
       </div>
     </section>
 
@@ -353,16 +338,11 @@
         <div class="divider"></div>
         <h3 style="margin:0 0 8px">Jogadores</h3>
         <div id="roomPlayers"><div class="empty">Ninguém na sala ainda.</div></div>
-        <div class="divider"></div>
-        <div class="actions"><button class="btn small ghost" id="hostToggle">Anfitrião</button>
-          <span id="hostPwdWrap" class="actions hidden"><input id="hostPwd" type="password" placeholder="Senha" /><button class="btn small" id="hostUnlock">Desbloquear</button></span></div>
-        <div id="hostPanel" class="hidden" style="margin-top:14px">
+        <div id="hostPanel" class="hidden" style="margin-top:14px"><div class="divider"></div>
           <div class="small muted" id="onlineBankCount"></div>
           <div class="actions" style="margin-top:10px"><button class="btn" id="hostCreate">Criar / reiniciar sala</button></div>
           <div class="actions" style="margin-top:10px"><div class="field" style="max-width:160px"><label for="hostRounds">Número de rodadas</label><input id="hostRounds" type="number" min="1" max="20" value="5" /></div><button class="btn primary" id="hostStart">Iniciar jogo</button></div>
-          <div class="divider"></div>
-          <div class="actions"><label class="btn small ghost" for="hostPackFile">Enviar pacote (.json) para o banco online</label><input class="hidden" id="hostPackFile" type="file" accept=".json,application/json" /><button class="btn small ghost" id="hostUploadLocal">Enviar banco local para o online</button></div>
-          <div class="small muted" id="hostUploadStatus" style="margin-top:8px"></div>
+          <div class="small muted" id="hostRoomStatus" style="margin-top:8px"></div>
         </div>
       </div>
     </section>
@@ -426,6 +406,7 @@
   <div class="footer-note">BLOCKGUESS · Minecraft WorldGuessr</div>
 </div>
 <div class="modal hidden" id="nameModal"><div class="modal-card"><h3 style="margin:0">Seu nome</h3><input id="nameInput" maxlength="24" placeholder="Digite seu nome" autocomplete="off" /><div class="actions" style="justify-content:flex-end"><button class="btn ghost" id="nameCancel">Cancelar</button><button class="btn primary" id="nameOk">OK</button></div></div></div>
+<div class="modal hidden" id="adminModal"><div class="modal-card"><h3 style="margin:0">Senha de admin</h3><input id="adminPwd" type="password" placeholder="Senha" autocomplete="off" /><div class="small muted" id="adminMsg" style="margin-top:8px"></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="adminCancel" type="button">Cancelar</button><button class="btn primary" id="adminOk" type="button">Entrar</button></div></div></div>
 <div class="compass-widget hidden" id="compassWidget" aria-label="Bússola da câmera">
   <div class="compass-rose">
     <div class="compass-dial" id="compassDial"><span class="north">N</span><span class="east">E</span><span class="south">S</span><span class="west">W</span></div>
@@ -550,9 +531,11 @@
     ' Usando o mapa alternativo.':' Using the fallback map.',
     'CANADÁ':'CANADA','ESTADOS UNIDOS':'UNITED STATES','MÉXICO':'MEXICO','BRASIL':'BRAZIL','EUROPA':'EUROPE','ÁFRICA':'AFRICA','RÚSSIA':'RUSSIA','ÍNDIA':'INDIA','AUSTRÁLIA':'AUSTRALIA',
     'ISLÂNDIA':'ICELAND','SUÉCIA':'SWEDEN','FINLÂNDIA':'FINLAND','NORUEGA':'NORWAY','ESPANHA':'SPAIN','FRANÇA':'FRANCE','ALEMANHA':'GERMANY','POLÔNIA':'POLAND','ITÁLIA':'ITALY','GRÉCIA':'GREECE','UCRÂNIA':'UKRAINE','TURQUIA':'TURKEY','ARGÉLIA':'ALGERIA','MARROCOS':'MOROCCO','EGITO':'EGYPT','NIGÉRIA':'NIGERIA','ETIÓPIA':'ETHIOPIA','R.D. CONGO':'DR CONGO','TANZÂNIA':'TANZANIA','ÁFRICA DO SUL':'SOUTH AFRICA','ARÁBIA SAUDITA':'SAUDI ARABIA','IRÃ':'IRAN','PAQUISTÃO':'PAKISTAN','CAZAQUISTÃO':'KAZAKHSTAN','MONGÓLIA':'MONGOLIA','JAPÃO':'JAPAN','COREIA DO SUL':'SOUTH KOREA','VIETNÃ':'VIETNAM','TAILÂNDIA':'THAILAND','INDONÉSIA':'INDONESIA','NOVA ZELÂNDIA':'NEW ZEALAND','AMÉRICA CENTRAL':'CENTRAL AMERICA','COLÔMBIA':'COLOMBIA',
-    'Cidade do México':'Mexico City','Brasília':'Brasilia','Londres':'London','Berlim':'Berlin','Roma':'Rome','Madri':'Madrid','Lisboa':'Lisbon','Estocolmo':'Stockholm','Moscou':'Moscow','Cairo':'Cairo','Nairóbi':'Nairobi','Joanesburgo':'Johannesburg','Riad':'Riyadh','Nova Délhi':'New Delhi','Singapura':'Singapore','Pequim':'Beijing','Xangai':'Shanghai','Tóquio':'Tokyo','Seul':'Seoul','Jacarta':'Jakarta'
+    'Cidade do México':'Mexico City','Brasília':'Brasilia','Londres':'London','Berlim':'Berlin','Roma':'Rome','Madri':'Madrid','Lisboa':'Lisbon','Estocolmo':'Stockholm','Moscou':'Moscow','Cairo':'Cairo','Nairóbi':'Nairobi','Joanesburgo':'Johannesburg','Riad':'Riyadh','Nova Délhi':'New Delhi','Singapura':'Singapore','Pequim':'Beijing','Xangai':'Shanghai','Tóquio':'Tokyo','Seul':'Seoul','Jacarta':'Jakarta',
+    'Entrar como admin':'Sign in as admin','Sair do admin':'Exit admin','Senha de admin':'Admin password','Entrar':'Enter','Jogar single player':'Play single player','Banco online':'Online bank','Enviando…':'Uploading…','Localização salva no banco online.':'Location saved to the online bank.'
   }));
   const RULES = [
+    [/O banco precisa ter pelo menos 5 localizações\. Atualmente há (\d+)\./g,'The bank needs at least 5 locations. There are currently $1.'],
     [/(\d+)\/(\d+) já chutaram/g,'$1/$2 guessed'],
     [/Você está na sala como /g,'You are in as '],
     [/Banco online: (\d+) localizações/g,'Online bank: $1 locations'],
@@ -660,6 +643,7 @@
   const views = ['homeView','createView','playView','finishView','roomView'];
   const tabs = {home: $('tabPlay'), create: $('tabCreate')};
   let loadedPack = null;
+  let isAdmin = false;
   let activePack = null;
   let currentRoundIndex = 0;
   let currentGuess = null;
@@ -746,6 +730,7 @@
     },260);
   }
   function showView(which) {
+    if(which==='createView' && !isAdmin) which='homeView';
     views.forEach(id => $(id).classList.toggle('hidden', id !== which));
     setGeoGuessrMode(which==='playView');
     if(which!=='playView') { const cw=$('compassWidget'); if(cw) cw.classList.add('hidden'); }
@@ -914,45 +899,36 @@
   }
   async function renderLocationBank() {
     const list=$('locationBankList');
-    try {
-      const records=await getLocationRecords();
-      records.sort((a,b)=>b.createdAt-a.createdAt);
-      const count=records.length;
-      const availableCount=count+onlinePool(records).length;
-      const storageSuffix=usingVolatileLocationStore?' · temporário nesta aba':' · salvo neste navegador';
-      $('bankCount').textContent=`${count} ${count===1?'localização salva':'localizações salvas'}${storageSuffix}`;
-      $('homeLocationCount').textContent=`${availableCount} ${availableCount===1?'localização disponível':'localizações disponíveis'} · precisa de 5 para iniciar${usingVolatileLocationStore?' · modo temporário':''}`;
-      $('playRandom5').disabled=availableCount<5;
-      $('playRandom5Builder').disabled=availableCount<5;
-      if(!list) return;
-      if(!count) {list.innerHTML='<div class="empty">Ainda não há localizações salvas. Adicione imagens e coordenadas acima.</div>';return;}
-      list.innerHTML=records.map(record=>`<div class="bank-card"><div><strong>${escapeHTML(record.name)}</strong><div class="meta">${Number(record.targetLat).toFixed(4)}°, ${Number(record.targetLng).toFixed(4)}° · ${record.panorama.type==='cube'?'panorama cúbico':record.panorama.type==='equirect'?'panorama 360°':'imagem comum'}</div></div><div class="actions" style="gap:6px;flex-wrap:nowrap"><button class="btn primary small" type="button" data-play-location="${escapeHTML(record.id)}">Testar</button><button class="btn small" type="button" data-edit-location="${escapeHTML(record.id)}">Editar</button><button class="btn danger small" type="button" data-delete-location="${escapeHTML(record.id)}">Excluir</button></div></div>`).join('');
-      list.querySelectorAll('[data-play-location]').forEach(button=>button.addEventListener('click',()=>{
-        const record=records.find(r=>r.id===button.dataset.playLocation); if(!record) return;
-        let maxDistance=20015; try { maxDistance=getMaxDistance(); } catch(_) {}
-        startGame({format:'blockguess-pack',version:2,title:record.name,maxDistance,rounds:[{name:record.name,targetLat:record.targetLat,targetLng:record.targetLng,panorama:record.panorama}],test:true},true);
-      }));
-      list.querySelectorAll('[data-edit-location]').forEach(button=>button.addEventListener('click',()=>{
-        const record=records.find(r=>r.id===button.dataset.editLocation); if(record) startEdit(record);
-      }));
-      list.querySelectorAll('[data-delete-location]').forEach(button=>button.addEventListener('click',async()=>{
-        if(!confirm('Excluir esta localização do banco?')) return;
-        button.disabled=true;
-        try { if(editingId===button.dataset.deleteLocation) cancelEdit(); await deleteLocationRecord(button.dataset.deleteLocation); }
-        catch(error) { alert(error.message||'Erro ao excluir localização.'); button.disabled=false; }
-      }));
-    } catch(error) {
-      $('bankCount').textContent='Banco indisponível';
-      $('homeLocationCount').textContent='Não foi possível abrir o banco neste navegador.';
-      $('playRandom5').disabled=true; $('playRandom5Builder').disabled=true;
-      if(list) list.innerHTML=`<div class="empty">${escapeHTML(error.message||'Não foi possível acessar o banco local.')}</div>`;
-    }
+    if(!mp.locDocs) { $('homeLocationCount').textContent='Carregando banco…'; $('playRandom5').disabled=true; return; }
+    const docs=mp.locDocs.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    const count=docs.length;
+    $('homeLocationCount').textContent=`${count} ${count===1?'localização disponível':'localizações disponíveis'} · precisa de 5 para iniciar`;
+    $('playRandom5').disabled=count<5;
+    if(!list) return;
+    // só o admin enxerga a lista do banco
+    if(!isAdmin) { list.innerHTML=''; $('bankCount').textContent=''; return; }
+    $('bankCount').textContent=`${count} ${count===1?'localização salva':'localizações salvas'}`;
+    if(!count) {list.innerHTML='<div class="empty">Ainda não há localizações salvas. Adicione imagens e coordenadas acima.</div>';return;}
+    list.innerHTML=docs.map(d=>`<div class="bank-card"><div><strong>${escapeHTML(d.name)}</strong><div class="meta">${Number(d.lat).toFixed(4)}°, ${Number(d.lng).toFixed(4)}° · ${d.type==='cube'?'panorama cúbico':d.type==='equirect'?'panorama 360°':'imagem comum'}</div></div><div class="actions" style="gap:6px;flex-wrap:nowrap"><button class="btn primary small" type="button" data-play-location="${escapeHTML(d.id)}">Testar</button><button class="btn small" type="button" data-edit-location="${escapeHTML(d.id)}">Editar</button><button class="btn danger small" type="button" data-delete-location="${escapeHTML(d.id)}">Excluir</button></div></div>`).join('');
+    list.querySelectorAll('[data-play-location]').forEach(button=>button.addEventListener('click',()=>{
+      const d=docs.find(x=>x.id===button.dataset.playLocation); if(!d) return;
+      startGame({format:'blockguess-pack',version:2,title:d.name,maxDistance:getMaxDistance(),rounds:[{name:d.name,targetLat:d.lat,targetLng:d.lng,panorama:{type:d.type,images:d.assets.map(assetUrl)}}],test:true});
+    }));
+    list.querySelectorAll('[data-edit-location]').forEach(button=>button.addEventListener('click',()=>{
+      const d=docs.find(x=>x.id===button.dataset.editLocation); if(d) startEdit(d);
+    }));
+    list.querySelectorAll('[data-delete-location]').forEach(button=>button.addEventListener('click',async()=>{
+      const d=docs.find(x=>x.id===button.dataset.deleteLocation); if(!d) return;
+      if(!confirm('Excluir esta localização do banco?')) return;
+      button.disabled=true;
+      try { if(editingId===d.id) cancelEdit(); await deleteOnlineLocation(d); }
+      catch(error) { alert(error.message||'Erro ao excluir localização.'); button.disabled=false; }
+    }));
   }
   async function playRandomFive(keepName) {
     try {
-      const local=await getLocationRecords();
-      const records=local.map(r=>({name:r.name,targetLat:r.targetLat,targetLng:r.targetLng,panorama:r.panorama})).concat(onlinePool(local));
-      if(records.length<5) { alert(`Você precisa salvar pelo menos 5 localizações. Atualmente há ${records.length}.`); return; }
+      const records=onlinePool([]);
+      if(records.length<5) { alert(`O banco precisa ter pelo menos 5 localizações. Atualmente há ${records.length}.`); return; }
       // Fisher-Yates: select five distinct locations in random order.
       const pool=records.slice();
       for(let i=pool.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
@@ -996,12 +972,12 @@
     resetBuilderInputs();
     setEditMode(record);
     $('roundName').value=record.name;
-    $('targetLat').value=Number(record.targetLat).toFixed(5);
-    $('targetLng').value=Number(record.targetLng).toFixed(5);
-    $('imageMode').value=record.panorama.type; setImageMode();
+    $('targetLat').value=Number(record.lat).toFixed(5);
+    $('targetLng').value=Number(record.lng).toFixed(5);
+    $('imageMode').value=record.type; setImageMode();
     $('uploadFeedback').textContent='';
     syncTargetMarker();
-    if(targetMap) targetMap.setView([record.targetLat,record.targetLng],4);
+    if(targetMap) targetMap.setView([record.lat,record.lng],4);
     $('createView').scrollIntoView({behavior:'smooth',block:'start'});
   }
   function cancelEdit() { setEditMode(null); resetBuilderInputs(); $('uploadFeedback').textContent=''; }
@@ -1017,7 +993,7 @@
       let panorama;
       if (mode === 'cube') {
         const files = Array.from($('cubeFiles').files);
-        if (editing && files.length === 0) panorama = editingRecord.panorama;
+        if (editing && files.length === 0) panorama = null;
         else {
           if (files.length !== 6) throw new Error('Selecione exatamente seis imagens do panorama.');
           const indexed = files.map((file, order) => { const match = file.name.match(/panorama[_-]?([0-5])/i); return {file, order, index: match ? Number(match[1]) : null}; });
@@ -1029,7 +1005,7 @@
         }
       } else if (mode === 'equirect') {
         const file = $('equirectFile').files[0];
-        if (editing && !file) panorama = editingRecord.panorama;
+        if (editing && !file) panorama = null;
         else {
           const src = await readDataURL(file);
           const img = await loadImage(src);
@@ -1038,20 +1014,22 @@
         }
       } else {
         const file = $('singleFile').files[0];
-        if (editing && !file) panorama = editingRecord.panorama;
+        if (editing && !file) panorama = null;
         else panorama = {type:'single', images:[await readDataURL(file)]};
       }
+      feedback.textContent = 'Enviando…';
       if (editing) {
-        await updateLocationRecord(editingId,{name,targetLat,targetLng,panorama});
+        let ids=editingRecord.assets, type=editingRecord.type;
+        if (panorama) { ids=[]; for (const s of panorama.images) ids.push((await sbAssets.upload(await toWebPBlob(s))).id); type=panorama.type; }
+        await mpSet('mp_locations/'+editingId,{name,lat:targetLat,lng:normalizeLongitude(targetLng),type,assets:ids,createdAt:editingRecord.createdAt||Date.now()});
         setEditMode(null); resetBuilderInputs();
-        await renderLocationBank();
+        await mpReloadLocs();
         feedback.textContent = 'Localização atualizada.';
         return;
       }
-      const saved=await saveLocationRecords([{name,targetLat,targetLng,panorama}]);
-      await renderLocationBank();
+      const saved=await uploadRounds([{name,targetLat,targetLng,panorama}]);
       resetBuilderInputs();
-      feedback.textContent = saved.added ? `Localização salva no banco (${saved.total} no total).` : 'Essa localização já estava no banco; não foi duplicada.';
+      feedback.textContent = saved.added ? 'Localização salva no banco online.' : 'Essa localização já estava no banco; não foi duplicada.';
     } catch (e) { feedback.textContent = e.message; }
   }
   function downloadJSON(obj, filename) {
@@ -1069,57 +1047,6 @@
     });
     return p;
   }
-  async function importPackFiles(fileList) {
-    const files=Array.from(fileList||[]); if(!files.length) return;
-    const lines=[]; let anyOk=false;
-    for(const file of files) {
-      try {
-        const raw=await file.text(); const p=validatePack(JSON.parse(raw));
-        let line=`${p.title} · ${p.rounds.length} rodadas`;
-        try { const stored=await saveLocationRecords(p.rounds); line+=`
-${stored.added} nova(s) localização(ões) adicionada(s) ao banco.`; anyOk=true; }
-        catch(error) { line+=`
-Não foi possível copiar os locais para o banco: ${error.message||'erro de armazenamento'}`; }
-        lines.push(line);
-      } catch(e) { lines.push(`${file.name}: ${e.message || 'Não foi possível importar o pacote.'}`); }
-    }
-    await renderLocationBank();
-    $('recentPackPanel').classList.remove('hidden');
-    $('recentPackMeta').textContent=lines.join('\n\n');
-  }
-  async function loadPublishedChallenges() {
-    const root=$('publishedChallengesList');
-    if(!root) return;
-    try {
-      const response=await fetch('./challenges/index.json',{cache:'no-store'});
-      if(!response.ok) throw new Error('Catálogo não publicado.');
-      const catalog=await response.json();
-      const items=Array.isArray(catalog.challenges)?catalog.challenges:[];
-      if(!items.length) {
-        root.innerHTML='<div class="empty">Ainda não há desafios publicados.</div>';
-        return;
-      }
-      root.innerHTML=items.map((item,i)=>`<div class="round-card"><div><strong>${escapeHTML(item.title||'Desafio Minecraft')}</strong><span>${escapeHTML(item.description||`${Number(item.rounds)||'Várias'} rodadas`)}</span></div><button class="btn primary small" type="button" data-published-index="${i}">Jogar</button></div>`).join('');
-      root.querySelectorAll('[data-published-index]').forEach(button=>button.addEventListener('click',async()=>{
-        const item=items[Number(button.dataset.publishedIndex)];
-        const filename=String(item.file||'');
-        if(!/^[a-zA-Z0-9._-]+\.json$/.test(filename)) { alert('Nome de arquivo inválido no catálogo.'); return; }
-        button.disabled=true;button.textContent='Carregando…';
-        try {
-          const packResponse=await fetch('./challenges/'+encodeURIComponent(filename),{cache:'no-store'});
-          if(!packResponse.ok) throw new Error('Não foi possível baixar este desafio.');
-          const pack=validatePack(await packResponse.json());
-          startGame(pack);
-        } catch(error) {
-          alert(error.message||'Erro ao abrir desafio publicado.');
-          button.disabled=false;button.textContent='Jogar';
-        }
-      }));
-    } catch(error) {
-      root.innerHTML='<div class="empty">O catálogo de desafios aparece quando este site estiver publicado. Também é possível importar um pacote JSON acima.</div>';
-    }
-  }
-
   function getLocalScores() { try { return JSON.parse(localStorage.getItem('blockguess_scores') || '[]'); } catch { return []; } }
   function saveScore(entry) {
     const all=getLocalScores(); all.push(entry); all.sort((a,b)=>b.score-a.score);
@@ -1168,6 +1095,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
     $('viewerHint').textContent=r.panorama.type==='single'?'Imagem de referência':'Arraste para olhar · scroll para zoom';
     renderProgress();
     await setPanorama(r.panorama);
+    redrawPanoramaSoon();
     drawWorldMap();
     resetMapView();
     updatePreviewScore();
@@ -1267,7 +1195,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
 
   // WebGL panorama renderer: supports equirectangular images and six cube faces.
   function createPanoramaRenderer(canvas, onOrientation=()=>{}) {
-    const gl=canvas.getContext('webgl',{antialias:true,alpha:false}) || canvas.getContext('experimental-webgl');
+    const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true}) || canvas.getContext('experimental-webgl');
     if(!gl) return createCanvasPanoramaRenderer(canvas,onOrientation);
     const vs=`attribute vec2 a_pos; varying vec2 v_uv; void main(){v_uv=a_pos*0.5+0.5;gl_Position=vec4(a_pos,0.0,1.0);}`;
     const fs=`precision mediump float;
@@ -1316,8 +1244,15 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
     window.addEventListener('resize',draw);
     return {setPanorama,draw};
   }
+  function redrawPanoramaSoon() {
+    const d=()=>{ if(panoramaRenderer && panoramaRenderer.draw) panoramaRenderer.draw(); };
+    requestAnimationFrame(d); [120,320,700].forEach(ms=>setTimeout(d,ms));
+  }
   async function setPanorama(p) {
-    if(!panoramaRenderer) panoramaRenderer=createPanoramaRenderer($('panoramaCanvas'),updateCompass);
+    if(!panoramaRenderer) {
+      panoramaRenderer=createPanoramaRenderer($('panoramaCanvas'),updateCompass);
+      if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>{ if(panoramaRenderer && panoramaRenderer.draw) panoramaRenderer.draw(); }).observe($('panoramaCanvas'));
+    }
     if(panoramaRenderer) {
       try {await panoramaRenderer.setPanorama(p);$('viewerStatus').textContent=p.type==='single'?'Imagem carregada.':'Panorama 360° carregado. Arraste na direção que quer olhar.';return;} catch(e) {console.warn(e);}
     }
@@ -1822,7 +1757,21 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
 
 
   // ---------- Multiplayer ----------
-  const HOST_PASSWORD = 'blockguess'; // <- troque a senha do anfitrião aqui
+  const ADMIN_PASSWORD = 'tungtungsahur6767'; // senha do admin/anfitrião (fica no HTML mesmo, só entre amigos)
+  function setAdmin(on) {
+    isAdmin=!!on; mp.host=isAdmin;
+    try { if(isAdmin) sessionStorage.setItem('blockguess_admin','1'); else sessionStorage.removeItem('blockguess_admin'); } catch(_) {}
+    $('adminBtn').textContent=isAdmin?'Sair do admin':'Entrar como admin';
+    $('mainTabs').classList.toggle('hidden',!isAdmin);
+    $('hostPanel').classList.toggle('hidden',!isAdmin);
+    if(!isAdmin && !$('createView').classList.contains('hidden')) showView('homeView');
+    renderLocationBank(); renderMpBar();
+  }
+  function openAdminModal() { $('adminMsg').textContent=''; $('adminPwd').value=''; $('adminModal').classList.remove('hidden'); $('adminPwd').focus(); }
+  function tryAdminLogin() {
+    if($('adminPwd').value===ADMIN_PASSWORD) { $('adminModal').classList.add('hidden'); setAdmin(true); }
+    else $('adminMsg').textContent='Senha incorreta.';
+  }
   const mp = {db:null, uid:null, name:'', joined:false, host:false, state:null, players:[], guesses:[], locCount:0, unsubRoom:[], roomId:null, lastKey:'', ready:false};
   const mpSet = (path, data) => mp.db.doc(path).set(data);
   function mpStatus(t) { $('roomStatus').textContent=t; }
@@ -1857,6 +1806,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
         id:path.split('/').pop(), path,
         get: async () => sbSnap(path, await get()),
         set: async (d) => { await sbReq(`${SUPABASE_URL}/rest/v1/mp_docs?on_conflict=path`, {method:'POST', headers:sbHeaders({'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}), body:JSON.stringify({path, collection:col, data:d})}); },
+        del: async () => { const rows = await (await sbReq(`${SUPABASE_URL}/rest/v1/mp_docs?path=eq.${encodeURIComponent(path)}`, {method:'DELETE', headers:sbHeaders({Prefer:'return=representation'})})).json(); if(!rows.length) throw new Error('O Supabase não deixou apagar (falta policy de DELETE na tabela mp_docs).'); },
         onSnapshot: (next, err) => sbPoll(get, v => next(sbSnap(path, v)), err, 1200)
       };
     },
@@ -1888,7 +1838,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
       mp.db = sbDb; mp.ready = true; $('roomJoin').disabled = false;
       try { mp.name = localStorage.getItem('blockguess_name') || ''; } catch (_) {}
       sbDb.doc('mp/state').onSnapshot(snap => { mp.state = snap.exists ? snap.data() : null; mpOnState(); }, e => mpStatus(e.message));
-      sbDb.collection('mp_locations').onSnapshot(q => { mp.locCount = q.size; mp.locDocs = q.docs.map(d => d.data()); renderRoom(); renderLocationBank(); }, null, 6000);
+      sbDb.collection('mp_locations').onSnapshot(q => { mp.locCount = q.size; mp.locDocs = q.docs.map(d => ({id:d.id, ...d.data()})); renderRoom(); renderLocationBank(); }, null, 6000);
       renderRoom();
     } catch (e) { mpStatus('Não foi possível conectar ao Supabase.'); }
   }
@@ -1967,19 +1917,32 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
     await mpSet('mp/state',{...s,...(s.roundIndex>=s.locs.length-1?{status:'finished'}:{roundIndex:s.roundIndex+1})});
   }
   async function hostCreate() {
+    if(!isAdmin) return;
     await mpSet('mp/state',{roomId:Date.now(),status:'lobby',roundIndex:0,locs:[],gameId:0});
   }
   async function hostStart() {
+    if(!isAdmin) return;
     if(!mp.state) await hostCreate();
     const snap=await mp.db.collection('mp_locations').get();
     const all=snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(!all.length) { $('hostUploadStatus').textContent='Faltam localizações no banco online.'; return; }
+    if(!all.length) { $('hostRoomStatus').textContent='Faltam localizações no banco online.'; return; }
     for(let i=all.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [all[i],all[j]]=[all[j],all[i]]; }
     const n=Math.max(1,Math.min(20,Number($('hostRounds').value)||5));
     const locs=all.slice(0,n).map(l=>({id:l.id,name:l.name,lat:l.lat,lng:l.lng,type:l.type,assets:l.assets}));
     await mpSet('mp/state',{roomId:mp.state?mp.state.roomId:Date.now(),status:'playing',roundIndex:0,locs,gameId:Date.now()});
   }
+  async function mpReloadLocs() {
+    const q=await mp.db.collection('mp_locations').get();
+    mp.locCount=q.size; mp.locDocs=q.docs.map(d=>({id:d.id,...d.data()})); renderRoom(); renderLocationBank();
+  }
+  async function deleteOnlineLocation(d) {
+    if(!isAdmin) return;
+    await mp.db.doc('mp_locations/'+d.id).del();
+    (d.assets||[]).forEach(id=>fetch(`${SUPABASE_URL}/storage/v1/object/panoramas/${id}`,{method:'DELETE',headers:sbHeaders()}).catch(()=>{}));
+    await mpReloadLocs();
+  }
   async function uploadRounds(rounds) {
+    if(!isAdmin) throw new Error('Apenas o dono da página pode enviar imagens.');
     const st=$('hostUploadStatus');
     const assets=sbAssets;
     let added=0, skipped=0;
@@ -1993,17 +1956,17 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
       added++;
     }
     st.textContent=`Banco online atualizado: ${added} novas, ${skipped} já existiam.`;
+    await mpReloadLocs().catch(()=>{});
+    return {added,skipped};
   }
   function mpWire() {
     $('homeRoom').addEventListener('click',()=>showView('roomView'));
     $('roomBack').addEventListener('click',()=>showView('homeView'));
     $('roomJoin').addEventListener('click',mpJoin);
-    $('hostToggle').addEventListener('click',()=>$('hostPwdWrap').classList.toggle('hidden'));
-    $('hostUnlock').addEventListener('click',()=>{
-      if($('hostPwd').value===HOST_PASSWORD) { mp.host=true; $('hostPanel').classList.remove('hidden'); $('hostPwdWrap').classList.add('hidden'); $('hostPwd').value=''; renderMpBar(); }
-      else $('hostUploadStatus').textContent='Senha incorreta.';
-    });
-    $('hostPwd').addEventListener('keydown',e=>{ if(e.key==='Enter') $('hostUnlock').click(); });
+    $('adminBtn').addEventListener('click',()=>{ if(isAdmin) setAdmin(false); else openAdminModal(); });
+    $('adminOk').addEventListener('click',tryAdminLogin);
+    $('adminCancel').addEventListener('click',()=>$('adminModal').classList.add('hidden'));
+    $('adminPwd').addEventListener('keydown',e=>{ if(e.key==='Enter') tryAdminLogin(); else if(e.key==='Escape') $('adminModal').classList.add('hidden'); });
     $('hostCreate').addEventListener('click',()=>hostCreate().catch(e=>mpStatus(e.message)));
     $('hostStart').addEventListener('click',()=>hostStart().catch(e=>mpStatus(e.message)));
     $('hostPackFile').addEventListener('change',async e=>{
@@ -2014,21 +1977,17 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
       try { const recs=await getLocationRecords(); await uploadRounds(recs.map(r=>({name:r.name,targetLat:r.targetLat,targetLng:r.targetLng,panorama:r.panorama}))); } catch(err) { $('hostUploadStatus').textContent=err.message; }
     });
     mpInit();
+    try { if(sessionStorage.getItem('blockguess_admin')==='1') setAdmin(true); } catch(_) {}
   }
 
   mpWire();
-  $('tabPlay').addEventListener('click',()=>playRandomFive());
+  $('tabPlay').addEventListener('click',()=>showView('homeView'));
   $('tabCreate').addEventListener('click',()=>{showView('createView');setTimeout(initTargetMap,100);});
-  $('homeCreate').addEventListener('click',()=>{showView('createView');setTimeout(initTargetMap,100);});
   $('backHome').addEventListener('click',()=>showView('homeView'));
   $('imageMode').addEventListener('change',setImageMode);
   $('addRound').addEventListener('click',addRound);
-  $('homeImport').addEventListener('change',e=>{importPackFiles(e.target.files);e.target.value='';});
-  $('bankImport').addEventListener('change',e=>{importPackFiles(e.target.files);e.target.value='';});
   $('cancelEdit').addEventListener('click',cancelEdit);
   $('playRandom5').addEventListener('click',()=>playRandomFive());
-  $('playRandom5Builder').addEventListener('click',()=>playRandomFive());
-  $('exportLocationBank').addEventListener('click',exportLocationBank);
   $('submitGuess').addEventListener('click',submitGuess);
   $('geoGuessButton').addEventListener('click',submitGuess);
   window.addEventListener('keydown',e=>{
@@ -2047,7 +2006,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
   $('playAgain').addEventListener('click',()=>{ if(activePack && activePack.random) playRandomFive(true); else startGame(activePack,true); });$('finishHome').addEventListener('click',()=>showView(activePack&&activePack.mp?'roomView':'homeView'));
   $('clearScores').addEventListener('click',()=>{if(confirm('Apagar os recordes salvos neste navegador?')){try{localStorage.removeItem('blockguess_scores');}catch(e){console.warn('Armazenamento local indisponível.',e);}renderLeaderboard();}});
   document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.lang)));
-  setImageMode();renderLeaderboard();loadPublishedChallenges();renderLocationBank();
+  setImageMode();renderLeaderboard();renderLocationBank();
   setLanguage(LANG);
 })();
 </script>
