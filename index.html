@@ -907,17 +907,23 @@
     }
     await renderLocationBank();
   }
+  function locKey(name,lat,lng) { return `${String(name).trim().toLowerCase()}|${Number(lat).toFixed(4)}|${Number(lng).toFixed(4)}`; }
+  function onlinePool(localRecords) {
+    const have=new Set(localRecords.map(r=>locKey(r.name,r.targetLat,r.targetLng)));
+    return (mp.locDocs||[]).filter(d=>!have.has(locKey(d.name,d.lat,d.lng))).map(d=>({name:d.name,targetLat:d.lat,targetLng:d.lng,panorama:{type:d.type,images:d.assets.map(assetUrl)}}));
+  }
   async function renderLocationBank() {
     const list=$('locationBankList');
     try {
       const records=await getLocationRecords();
       records.sort((a,b)=>b.createdAt-a.createdAt);
       const count=records.length;
+      const availableCount=count+onlinePool(records).length;
       const storageSuffix=usingVolatileLocationStore?' · temporário nesta aba':' · salvo neste navegador';
       $('bankCount').textContent=`${count} ${count===1?'localização salva':'localizações salvas'}${storageSuffix}`;
-      $('homeLocationCount').textContent=`${count} ${count===1?'localização disponível':'localizações disponíveis'} · precisa de 5 para iniciar${usingVolatileLocationStore?' · modo temporário':''}`;
-      $('playRandom5').disabled=count<5;
-      $('playRandom5Builder').disabled=count<5;
+      $('homeLocationCount').textContent=`${availableCount} ${availableCount===1?'localização disponível':'localizações disponíveis'} · precisa de 5 para iniciar${usingVolatileLocationStore?' · modo temporário':''}`;
+      $('playRandom5').disabled=availableCount<5;
+      $('playRandom5Builder').disabled=availableCount<5;
       if(!list) return;
       if(!count) {list.innerHTML='<div class="empty">Ainda não há localizações salvas. Adicione imagens e coordenadas acima.</div>';return;}
       list.innerHTML=records.map(record=>`<div class="bank-card"><div><strong>${escapeHTML(record.name)}</strong><div class="meta">${Number(record.targetLat).toFixed(4)}°, ${Number(record.targetLng).toFixed(4)}° · ${record.panorama.type==='cube'?'panorama cúbico':record.panorama.type==='equirect'?'panorama 360°':'imagem comum'}</div></div><div class="actions" style="gap:6px;flex-wrap:nowrap"><button class="btn primary small" type="button" data-play-location="${escapeHTML(record.id)}">Testar</button><button class="btn small" type="button" data-edit-location="${escapeHTML(record.id)}">Editar</button><button class="btn danger small" type="button" data-delete-location="${escapeHTML(record.id)}">Excluir</button></div></div>`).join('');
@@ -944,7 +950,8 @@
   }
   async function playRandomFive(keepName) {
     try {
-      const records=await getLocationRecords();
+      const local=await getLocationRecords();
+      const records=local.map(r=>({name:r.name,targetLat:r.targetLat,targetLng:r.targetLng,panorama:r.panorama})).concat(onlinePool(local));
       if(records.length<5) { alert(`Você precisa salvar pelo menos 5 localizações. Atualmente há ${records.length}.`); return; }
       // Fisher-Yates: select five distinct locations in random order.
       const pool=records.slice();
@@ -1881,7 +1888,7 @@ Não foi possível copiar os locais para o banco: ${error.message||'erro de arma
       mp.db = sbDb; mp.ready = true; $('roomJoin').disabled = false;
       try { mp.name = localStorage.getItem('blockguess_name') || ''; } catch (_) {}
       sbDb.doc('mp/state').onSnapshot(snap => { mp.state = snap.exists ? snap.data() : null; mpOnState(); }, e => mpStatus(e.message));
-      sbDb.collection('mp_locations').onSnapshot(q => { mp.locCount = q.size; renderRoom(); }, null, 6000);
+      sbDb.collection('mp_locations').onSnapshot(q => { mp.locCount = q.size; mp.locDocs = q.docs.map(d => d.data()); renderRoom(); renderLocationBank(); }, null, 6000);
       renderRoom();
     } catch (e) { mpStatus('Não foi possível conectar ao Supabase.'); }
   }
